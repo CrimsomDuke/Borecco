@@ -1,0 +1,14 @@
+﻿
+BORECCO V1.0.0
+
+These are the requirements for the project
+
+- User management using Username, Email, Password, Birthdate
+- The user shall be able to ask for book recommendations based on a list of books
+	he has read and liked. 
+- The user shall be able to look up books by name, category, author. The Books shall count with a
+	cover if it's possible to fetch one
+- The user will have a list of books he/she liked. 
+- The user shall be able to write a  review of a book
+- When asking a recommendation, the ML Algorithm should take in count: 
+	category, author, age of the person asking for recommendation
