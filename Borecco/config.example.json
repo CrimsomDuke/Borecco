@@ -1,0 +1,5 @@
+﻿{
+	"ConnectionStrings": {
+		"BoreccoDatabase": "Data Source=.;Initial Catalog=DBName;Integrated Security=True;Trust Server Certificate=True"
+	}
+}
