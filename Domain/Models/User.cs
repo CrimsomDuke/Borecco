@@ -1,11 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.AspNetCore.Identity;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Domain.Models
 {
@@ -21,6 +17,10 @@ namespace Domain.Models
         [Required]
         [MaxLength(100)]
         public string Email { get; set; }
+
+        [Required]
+        [MaxLength(100)]
+        public string PasswordHash { get; set; }
 
         [AllowNull]
         public DateTime? BirthDate { get; set; }

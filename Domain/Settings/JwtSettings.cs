@@ -9,6 +9,7 @@ namespace Domain.Settings
 {
     public class JwtSettings : IConfiguration
     {
-        public string SecretKey { get; set; }
+        public string SecretKey { get; set; } = string.Empty;
+        public int Exp { get; set; }
     }
 }
