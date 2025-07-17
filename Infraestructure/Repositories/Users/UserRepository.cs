@@ -55,7 +55,7 @@ namespace Infraestructure.Repositories.Users
             catch(Exception ex)
             {
                 _logger.LogError(ex, "Error while creating user");
-                throw new Exception("Error while creating user", ex);
+                throw;
             }
         }
 
@@ -83,7 +83,7 @@ namespace Infraestructure.Repositories.Users
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error while getting user by ID");
-                throw new Exception("Error while getting user by ID", ex);
+                throw;
             }
         }
 
@@ -110,7 +110,7 @@ namespace Infraestructure.Repositories.Users
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error while logging in user");
-                throw new Exception("Error while logging in user", ex);
+                throw;
             }
         }
     }

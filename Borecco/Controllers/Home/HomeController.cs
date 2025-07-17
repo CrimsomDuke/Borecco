@@ -2,7 +2,7 @@
 
 namespace Borecco.Controllers.Home
 {
-    [Controller]
+    [ApiController]
     public class HomeController : Controller
     {
 
@@ -13,6 +13,7 @@ namespace Borecco.Controllers.Home
         }
 
         [HttpGet]
+        [Route("api/")]
         public IActionResult Index()
         {
             _logger.LogInformation("Hallo");

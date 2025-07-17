@@ -2,12 +2,14 @@
 using Domain.Models;
 using Domain.Repositories.Users;
 using Domain.Services.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Borecco.Controllers.Auth
 {
+    [ApiController]
     public class AuthController : Controller
     {
 
@@ -26,6 +28,8 @@ namespace Borecco.Controllers.Auth
         }
 
         [HttpGet]
+        [Route("api/[controller]/[action]")]
+        [Authorize]
         public async Task<IActionResult> GetUsers()
         {
             try {
@@ -40,6 +44,7 @@ namespace Borecco.Controllers.Auth
         }
 
         [HttpPost]
+        [Route("api/[controller]/[action]")]
         public async Task<IActionResult> Register([FromBody] UserCreateDTO userCreateData)
         {
             try
@@ -53,9 +58,45 @@ namespace Borecco.Controllers.Auth
             }
             catch (Exception ex)
             {
+                if(ex is ArgumentException)
+                {
+                    return BadRequest(new { error = ex.Message });
+                }
                 _logger.LogError(ex, "Error while creating user");
                 return StatusCode(500, new { message = "Internal Server Error" });
             }
         }
+
+        [HttpPost]
+        [Route("api/[controller]/[action]")]
+        public async Task<IActionResult> Login([FromBody] UserLoginDTO userLoginData)
+        {
+            try
+            {
+                if(userLoginData == null)
+                {
+                    return BadRequest(new { message = "User login data cannot be null" });
+                }
+
+                var user = await _userRepository.LoginUserAsync(userLoginData);
+                if (user == null)
+                {
+                    return StatusCode(404, new { message = "Invalid Username or Password" });
+                }
+
+                string token = _tokenService.GenerateToken(user.Id, user.Email);
+
+                return Ok(new { token = token });
+            }catch(Exception ex)
+            {
+                if (ex is ArgumentException)
+                {
+                    return BadRequest(new { error = ex.Message });
+                }
+                _logger.LogError(ex, "Error while trying to log in");
+                return StatusCode(500, new { message = "Internal Server Error" });
+            }
+        }
+
     }
 }

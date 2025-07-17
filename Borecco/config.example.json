@@ -3,7 +3,7 @@
 		"BoreccoDatabase": "Data Source=.;Initial Catalog=DBName;Integrated Security=True;Trust Server Certificate=True"
 	},
 	"Jwt": {
-		"SecretKey": "MY_VERY_SECRET",
-		"Exp" :  60
+		"SecretKey": "MY_VERY_DARK_AND_OBSCURE_SECRET_HIDDEN_FROM_YOU",
+		"Exp": 60
 	}
 }

@@ -9,10 +9,9 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Domain.Services.Auth;
 using Infraestructure.Services.Auth;
-using Domain.Models;
-using Microsoft.AspNetCore.Identity;
 using Domain.Repositories.Users;
 using Infraestructure.Repositories.Users;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,9 +24,16 @@ builder.Logging.ClearProviders();
 builder.Logging.AddSerilog();
 
 var connString = builder.Configuration.GetConnectionString("BoreccoDatabase");
+
+//DB CONTEXT
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connString));
 
 
+//CONFIGURATIONS
+builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
+
+
+//SERVICES
 var secretKey = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()?.SecretKey;
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -42,19 +48,38 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         });
 
 builder.Services.AddAuthorization();
-
 builder.Services.AddSerilog(logger);
-builder.Services.AddControllers();
 
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "Borecco API", Version = "v1" });
 
     c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
     {
+        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
         Description = "JWT Authorization header",
+        Name = "Authorization",
         Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+        BearerFormat = "JWT",
         Scheme = "bearer"
+    });
+
+    //this lines here are crucial to make Swagger to work with JWT
+    c.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type=ReferenceType.SecurityScheme,
+                    Id="Bearer"
+                }
+            },
+            new string[]{}
+        }
     });
 });
 
@@ -72,7 +97,10 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "Borecco API V1");
+    });
 }
 
 
@@ -82,10 +110,12 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapControllers();
 
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}"
-);
+app.Use(async (context, next) =>
+{
+    var token = context.Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
+    await next();
+});
 
 app.Run();

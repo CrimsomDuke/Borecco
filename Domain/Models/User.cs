@@ -22,6 +22,9 @@ namespace Domain.Models
         [MaxLength(100)]
         public string PasswordHash { get; set; }
 
+        [Required]
+        public bool IsAdmin { get; set; } = false;
+
         [AllowNull]
         public DateTime? BirthDate { get; set; }
 
