@@ -12,6 +12,8 @@ using Infraestructure.Services.Auth;
 using Domain.Repositories.Users;
 using Infraestructure.Repositories.Users;
 using Microsoft.OpenApi.Models;
+using Domain.UnitOfWork;
+using Infraestructure.ApplicationUnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -87,6 +89,7 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddCors();
 
 // Own Services
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
 //Own Repositories

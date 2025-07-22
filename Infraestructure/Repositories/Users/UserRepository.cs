@@ -47,7 +47,6 @@ namespace Infraestructure.Repositories.Users
                 };
 
                 await _applicationDbContext.Users.AddAsync(user);
-                await _applicationDbContext.SaveChangesAsync();
 
                 _logger.LogInformation("User created successfully with ID: {UserId}", user.Id);
                 return user;

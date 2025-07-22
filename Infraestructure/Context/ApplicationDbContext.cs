@@ -1,5 +1,10 @@
 ﻿using Domain.EntityTypeConfigurations;
+using Domain.EntityTypeConfigurations.Reviews;
 using Domain.Models;
+using Domain.Models.Authors;
+using Domain.Models.Books;
+using Domain.Models.Categories;
+using Domain.Models.Reviews;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -20,6 +25,7 @@ namespace Infraestructure.Context
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfiguration<User>(new UserEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration<Review>(new ReviewEntityTypeConfiguration());
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -27,7 +33,22 @@ namespace Infraestructure.Context
             base.OnConfiguring(optionsBuilder);
         }
 
-        public DbSet<User> Users { get; set; }
+        //Users
+        public virtual DbSet<User> Users { get; set; }
+
+        //Authors
+        public virtual DbSet<Author> Authors { get; set; }
+
+        //Categories
+        public virtual DbSet<Category> Categories { get; set; }
+
+        //Books
+        public virtual DbSet<Book> Books { get; set; }
+        public virtual DbSet<BookAuthor> BookAuthors { get; set;}
+        public virtual DbSet<BookCategory> BookCategories { get; set; }
+
+        //Reviews
+        public virtual DbSet<Review> Reviews { get; set; }
 
     }
 }

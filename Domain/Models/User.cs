@@ -28,5 +28,15 @@ namespace Domain.Models
         [AllowNull]
         public DateTime? BirthDate { get; set; }
 
+
+        public User()
+        {
+            Id = Guid.NewGuid();
+            Username = string.Empty;
+            Email = string.Empty;
+            PasswordHash = string.Empty;
+            IsAdmin = false;
+            BirthDate = null;
+        }
     }
 }

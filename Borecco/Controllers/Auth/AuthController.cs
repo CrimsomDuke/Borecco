@@ -2,6 +2,7 @@
 using Domain.Models;
 using Domain.Repositories.Users;
 using Domain.Services.Auth;
+using Domain.UnitOfWork;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +13,7 @@ namespace Borecco.Controllers.Auth
     [ApiController]
     public class AuthController : Controller
     {
-
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IUserRepository _userRepository;
         private readonly ILogger<AuthController> _logger;
         private readonly ITokenService _tokenService;
@@ -20,11 +21,13 @@ namespace Borecco.Controllers.Auth
         public AuthController(
             ILogger<AuthController> logger, 
             ITokenService tokenService,
-            IUserRepository userRepository)
+            IUserRepository userRepository,
+            IUnitOfWork unitOfWork)
         {
             _logger = logger;
             _tokenService = tokenService;
             _userRepository = userRepository;
+            _unitOfWork = unitOfWork;
         }
 
         [HttpGet]
@@ -54,6 +57,9 @@ namespace Borecco.Controllers.Auth
                     return BadRequest(new { message = "User creation data cannot be null" });
                 }
                 var user = await _userRepository.CreateUserAsync(userCreateData);
+
+                await _unitOfWork.Commit();
+
                 return Ok(new { message = "User created successfully", userId = user.Id });
             }
             catch (Exception ex)
