@@ -15,13 +15,16 @@ namespace Borecco.ETL
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            while (!stoppingToken.IsCancellationRequested)
+            try
             {
-                if (_logger.IsEnabled(LogLevel.Information))
+                var books = _bookTransformer.TransformBooksCsvToModel().ToList();
+                foreach(var book in books)
                 {
-                    _logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
+                    Console.WriteLine($"Book ID: {book.Isbn10}, Title: {book.Title}, Author: {book.Authors}");
                 }
-                await Task.Delay(1000, stoppingToken);
+            }catch(Exception ex)
+            {
+                Console.WriteLine(ex.Message);
             }
         }
     }

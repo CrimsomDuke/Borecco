@@ -25,7 +25,7 @@ namespace Borecco.ETL.Transformers
             _logger = logger;
         }
 
-        public IEnumerable<BooksDatasetCsvDTO> TransformBooksCsvToModel()
+        public List<BooksDatasetCsvDTO> TransformBooksCsvToModel()
         {
             try
             {

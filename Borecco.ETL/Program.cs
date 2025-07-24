@@ -22,7 +22,7 @@ builder.Services.Configure<FilePathsConfiguration>(builder.Configuration.GetSect
 builder.Services.AddTransient(typeof(CsvParser<>));
 
 //Book transformer
-builder.Services.AddScoped<IBookTransformer, BookTransformer>();
+builder.Services.AddTransient<IBookTransformer, BookTransformer>();
 
 var host = builder.Build();
 host.Run();

@@ -35,14 +35,14 @@ namespace Borecco.ETL.Services
             };
         }
 
-        public IEnumerable<TModel> TransformCsvToModel<TModel>(
+        public List<TModel> TransformCsvToModel<TModel>(
             string fileNameInConfig,
             ClassMap<TModel>? classMap = null
         )
         {
             try
             {
-                IEnumerable<TModel> records;
+                List<TModel> records;
 
                 using (var reader = new StreamReader(_filePathsConfiguration.Value.BookDatasetPath))
                 {
@@ -52,7 +52,7 @@ namespace Borecco.ETL.Services
                         {
                             csv.Context.RegisterClassMap(classMap);
                         }
-                        records = csv.GetRecords<TModel>();
+                        records = csv.GetRecords<TModel>().ToList();
                     }
 
                     reader.Close();
