@@ -1,5 +1,5 @@
 ﻿using Domain.DTOs.User;
-using Domain.Models;
+using Domain.Models.Users;
 using Domain.Repositories.Users;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;

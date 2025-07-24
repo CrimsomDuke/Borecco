@@ -1,10 +1,10 @@
 ﻿using Domain.EntityTypeConfigurations;
 using Domain.EntityTypeConfigurations.Reviews;
-using Domain.Models;
 using Domain.Models.Authors;
 using Domain.Models.Books;
 using Domain.Models.Categories;
 using Domain.Models.Reviews;
+using Domain.Models.Users;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -35,6 +35,7 @@ namespace Infraestructure.Context
 
         //Users
         public virtual DbSet<User> Users { get; set; }
+        public virtual DbSet<UserDetails> UserDetails { get; set; }
 
         //Authors
         public virtual DbSet<Author> Authors { get; set; }

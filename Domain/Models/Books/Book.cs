@@ -22,6 +22,10 @@ namespace Domain.Models.Books
 
         public string ISBN { get; set; }
 
+        public string? ThumbnailUrl { get; set; }
+
+        public int NumberOfPages { get; set; } = 0;
+
         [MaxLength(200)]
         public string Publisher { get; set; }
 

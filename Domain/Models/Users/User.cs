@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Identity;
 using System.Linq;
 
-namespace Domain.Models
+namespace Domain.Models.Users
 {
     public class User
     {
@@ -28,7 +28,9 @@ namespace Domain.Models
         [AllowNull]
         public DateTime? BirthDate { get; set; }
 
-
+        [AllowNull]
+        public Guid? DetailsId { get; set; }
+        
         public User()
         {
             Id = Guid.NewGuid();

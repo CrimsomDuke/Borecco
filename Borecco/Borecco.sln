@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "..\Domain\Domain.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Application", "..\Application\Application.csproj", "{C126F302-F4D7-4472-846D-F272B39CC39B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Borecco.ETL", "..\Borecco.ETL\Borecco.ETL.csproj", "{3B684486-EA3E-44D8-801D-3A5D784C6552}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -33,6 +35,10 @@ Global
 		{C126F302-F4D7-4472-846D-F272B39CC39B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C126F302-F4D7-4472-846D-F272B39CC39B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C126F302-F4D7-4472-846D-F272B39CC39B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3B684486-EA3E-44D8-801D-3A5D784C6552}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3B684486-EA3E-44D8-801D-3A5D784C6552}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3B684486-EA3E-44D8-801D-3A5D784C6552}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3B684486-EA3E-44D8-801D-3A5D784C6552}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

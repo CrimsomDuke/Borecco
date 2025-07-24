@@ -1,5 +1,5 @@
 ﻿using Domain.DTOs.User;
-using Domain.Models;
+using Domain.Models.Users;
 using Domain.Services;
 using System;
 using System.Collections.Generic;

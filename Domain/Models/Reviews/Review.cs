@@ -1,4 +1,5 @@
 ﻿using Domain.Models.Books;
+using Domain.Models.Users;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
