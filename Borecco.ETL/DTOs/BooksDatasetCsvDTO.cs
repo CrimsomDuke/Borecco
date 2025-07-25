@@ -8,13 +8,13 @@ namespace Borecco.ETL.DTOs
 {
     public class BooksDatasetCsvDTO
     {
-        public string Isbn10 { get; set; } = string.Empty;
-        public string Title { get; set; } = string.Empty;
-        public string Authors { get; set; } = string.Empty;
-        public string Categories { get; set; } = string.Empty;
-        public string Thumbnail { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public string Published_year { get; set; } = string.Empty;
-        public string Num_pages { get; set; } = string.Empty;
+        public string isbn10 { get; set; } = string.Empty;
+        public string title { get; set; } = string.Empty;
+        public string authors { get; set; } = string.Empty;
+        public string categories { get; set; } = string.Empty;
+        public string thumbnail { get; set; } = string.Empty;
+        public string description { get; set; } = string.Empty;
+        public int published_year { get; set; } 
+        public int num_pages { get; set; }
     }
 }

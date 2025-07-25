@@ -30,9 +30,18 @@ namespace Borecco.ETL.Transformers
             try
             {
                 _logger.LogInformation("Starting transformation of books CSV to model.");
-                var books = _csvTransformer.TransformCsvToModel<BooksDatasetCsvDTO>("books_dataset.csv");
+                IEnumerable<BooksDatasetCsvDTO> books = _csvTransformer.TransformCsvToModel<BooksDatasetCsvDTO>();
+
                 _logger.LogInformation("Successfully transformed books CSV to model.");
-                return books;
+
+                int batchSize = 500;
+
+                foreach(var batch in books.Chunk(batchSize))
+                {
+                    Console.WriteLine($"Processing batch of {batch.Count()} books.");
+                }
+
+                return books.ToList();
             }
             catch (Exception ex)
             {

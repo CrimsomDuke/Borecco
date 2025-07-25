@@ -18,10 +18,6 @@ namespace Borecco.ETL
             try
             {
                 var books = _bookTransformer.TransformBooksCsvToModel().ToList();
-                foreach(var book in books)
-                {
-                    Console.WriteLine($"Book ID: {book.Isbn10}, Title: {book.Title}, Author: {book.Authors}");
-                }
             }catch(Exception ex)
             {
                 Console.WriteLine(ex.Message);

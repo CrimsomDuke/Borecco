@@ -1,4 +1,6 @@
 ﻿using Borecco.ETL.Configuration;
+using Borecco.ETL.DTOs;
+using Borecco.ETL.Interfaces;
 using CsvHelper.Configuration;
 using Microsoft.Extensions.Options;
 using System;
@@ -9,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Borecco.ETL.Services
 {
-    public class CsvParser<T> where T : class
+    public class CsvParser<T> : ICsvParser<T> where T : class
     {
 
         private IOptions<FilePathsConfiguration> _filePathsConfiguration;
@@ -35,8 +37,7 @@ namespace Borecco.ETL.Services
             };
         }
 
-        public List<TModel> TransformCsvToModel<TModel>(
-            string fileNameInConfig,
+        public IEnumerable<TModel> TransformCsvToModel<TModel>(
             ClassMap<TModel>? classMap = null
         )
         {
@@ -48,7 +49,7 @@ namespace Borecco.ETL.Services
                 {
                     using (var csv = new CsvHelper.CsvReader(reader, _config))
                     {
-                        if(classMap != null)
+                        if (classMap != null)
                         {
                             csv.Context.RegisterClassMap(classMap);
                         }
@@ -58,14 +59,14 @@ namespace Borecco.ETL.Services
                     reader.Close();
                 }
 
-                _logger.LogInformation("CSV file {FileName} transformed to model {ModelType} successfully", fileNameInConfig, typeof(TModel).Name);
+                _logger.LogInformation("CSV file transformed to model successfully");
                 return records;
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Error while transforming CSV to model");
                 throw;
             }
         }
-
     }
 }
