@@ -3,6 +3,10 @@ using Borecco.ETL.Configuration;
 using Borecco.ETL.Interfaces;
 using Borecco.ETL.Services;
 using Borecco.ETL.Transformers;
+using Domain.Repositories.Books;
+using Domain.UnitOfWork;
+using Infraestructure.ApplicationUnitOfWork;
+using Infraestructure.Repositories.Books;
 using Serilog;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -23,6 +27,10 @@ builder.Services.AddTransient(typeof(CsvParser<>));
 
 //Book transformer
 builder.Services.AddTransient<IBookTransformer, BookTransformer>();
+
+//Own Services
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IBookRepository, BookRepository>();
 
 var host = builder.Build();
 host.Run();

@@ -9,6 +9,6 @@ namespace Borecco.ETL.Interfaces
 {
     public interface IBookTransformer
     {
-        public List<BooksDatasetCsvDTO> TransformBooksCsvToModel();
+        public List<BooksDatasetCsvDTO> LoadCsvBooksToDb();
     }
 }

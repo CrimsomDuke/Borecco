@@ -1,6 +1,8 @@
 ﻿using Borecco.ETL.DTOs;
 using Borecco.ETL.Interfaces;
 using Borecco.ETL.Services;
+using Domain.Models.Books;
+using Domain.Repositories.Books;
 using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
@@ -15,17 +17,20 @@ namespace Borecco.ETL.Transformers
 
         private readonly CsvParser<BooksDatasetCsvDTO> _csvTransformer;
         private readonly ILogger<BookTransformer> _logger;
+        private readonly IBookRepository _bookRepository;
 
         public BookTransformer(
             CsvParser<BooksDatasetCsvDTO> csvTransformer,
-            ILogger<BookTransformer> logger
+            ILogger<BookTransformer> logger,
+            IBookRepository bookRepository
         )
         {
             _csvTransformer = csvTransformer;
             _logger = logger;
+            _bookRepository = bookRepository;
         }
 
-        public List<BooksDatasetCsvDTO> TransformBooksCsvToModel()
+        public List<BooksDatasetCsvDTO> LoadCsvBooksToDb()
         {
             try
             {
@@ -38,7 +43,11 @@ namespace Borecco.ETL.Transformers
 
                 foreach(var batch in books.Chunk(batchSize))
                 {
-                    Console.WriteLine($"Processing batch of {batch.Count()} books.");
+                    for(int i = 0; i < batch.Count(); i++)
+                    {
+                        var bookCsvDto = batch[i];
+
+                    }
                 }
 
                 return books.ToList();
