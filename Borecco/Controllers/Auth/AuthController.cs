@@ -36,8 +36,9 @@ namespace Borecco.Controllers.Auth
         public async Task<IActionResult> GetUsers()
         {
             try {
-                var users = await _userRepository.GetAllUsersAsync();
-                return Ok(new { users = users });
+                var users = await _userRepository.GetAllAsync();
+                var userDtos = users.Select(u => UserDTO.FromUserModel(u)).ToList();
+                return Ok(new { users = userDtos });
             }
             catch(Exception ex)
             {

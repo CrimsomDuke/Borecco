@@ -6,16 +6,24 @@ using Borecco.ETL.Transformers;
 using Domain.Repositories.Books;
 using Domain.UnitOfWork;
 using Infraestructure.ApplicationUnitOfWork;
+using Infraestructure.Context;
 using Infraestructure.Repositories.Books;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 var builder = Host.CreateApplicationBuilder(args);
+
+//Db Context
+var connString = builder.Configuration.GetConnectionString("BoreccoDatabase");
+builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connString));
+
 builder.Services.AddHostedService<Worker>();
 
 var logger = new LoggerConfiguration().ReadFrom
     .Configuration(builder.Configuration)
     .Enrich.FromLogContext()
     .CreateLogger();
+
 
 builder.Logging.ClearProviders();
 builder.Logging.AddSerilog();

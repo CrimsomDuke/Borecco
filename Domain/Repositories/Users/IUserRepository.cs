@@ -9,14 +9,10 @@ using System.Threading.Tasks;
 
 namespace Domain.Repositories.Users
 {
-    public interface IUserRepository : IRepository
+    public interface IUserRepository : IRepository<User>
     {
 
         Task<User> CreateUserAsync(UserCreateDTO userCreateData);
         Task<User?> LoginUserAsync(UserLoginDTO userLoginDTO);
-
-        Task<List<UserDTO>> GetAllUsersAsync();
-        Task<UserDTO?> GetUserByIdAsync(Guid userId);
-
     }
 }

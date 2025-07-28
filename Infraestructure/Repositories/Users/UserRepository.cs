@@ -24,6 +24,11 @@ namespace Infraestructure.Repositories.Users
             _logger = logger;
         }
 
+        public Task<User> CreateAsync(User entity)
+        {
+            throw new NotImplementedException();
+        }
+
         public async Task<User> CreateUserAsync(UserCreateDTO userCreateData)
         {
             try
@@ -58,32 +63,16 @@ namespace Infraestructure.Repositories.Users
             }
         }
 
-        public Task<List<UserDTO>> GetAllUsersAsync()
+        public async Task<List<User>> GetAllAsync()
         {
-            try
-            {
-                var users = _applicationDbContext.Users.ToList();
-                return Task.FromResult(users.Select(UserDTO.FromUserModel).ToList());
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error while getting all users");
-                throw new Exception("Error while getting all users", ex);
-            }   
+            var users = await _applicationDbContext.Users.ToListAsync();
+            return users;
         }
 
-        public async Task<UserDTO?> GetUserByIdAsync(Guid userId)
+        public async Task<User?> GetByIdAsync(Guid id)
         {
-            try
-            {
-                var user = await _applicationDbContext.Users.FirstAsync(u => u.Id == userId);
-                return UserDTO.FromUserModel(user);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error while getting user by ID");
-                throw;
-            }
+            var user = await _applicationDbContext.Users.FirstAsync(u => u.Id == id);
+            return user;
         }
 
         public async Task<User?> LoginUserAsync(UserLoginDTO userLoginDTO)
@@ -111,6 +100,25 @@ namespace Infraestructure.Repositories.Users
                 _logger.LogError(ex, "Error while logging in user");
                 throw;
             }
+        }
+
+        public async Task<bool> RemoveAsync(Guid id)
+        {
+            User? user = await GetByIdAsync(id);
+            if (user == null)
+            {
+                _logger.LogWarning("User with ID {UserId} not found", id);
+                return false;
+            }
+
+            _applicationDbContext.Users.Remove(user);
+            return true;
+        }
+
+        public User Update(User entity)
+        {
+            _applicationDbContext.Users.Update(entity);
+            return entity;
         }
     }
 }

@@ -1,23 +1,31 @@
 using Borecco.ETL.Interfaces;
+using Infraestructure.Context;
 
 namespace Borecco.ETL
 {
     public class Worker : BackgroundService
     {
         private readonly ILogger<Worker> _logger;
-        private readonly IBookTransformer _bookTransformer;
+        private readonly IServiceScopeFactory _scopeFactory;
 
-        public Worker(ILogger<Worker> logger, IBookTransformer bookTransformer)
+        public Worker(ILogger<Worker> logger,
+            IServiceScopeFactory scopeFactory)
         {
             _logger = logger;
-            _bookTransformer = bookTransformer;
+            _scopeFactory = scopeFactory;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             try
             {
-                var books = _bookTransformer.TransformBooksCsvToModel().ToList();
+                using(var scope = _scopeFactory.CreateScope())
+                {
+                    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                    var bookTransformer = scope.ServiceProvider.GetRequiredService<IBookTransformer>();
+
+                    var books = bookTransformer.LoadCsvBooksToDb();
+                }
             }catch(Exception ex)
             {
                 Console.WriteLine(ex.Message);

@@ -6,8 +6,12 @@ using System.Threading.Tasks;
 
 namespace Domain.Repositories
 {
-    public interface IRepository
+    public interface IRepository<T> where T : class
     {
-
+        Task<T> CreateAsync(T entity);
+        Task<T?> GetByIdAsync(Guid id);
+        Task<List<T>> GetAllAsync();
+        Task<bool> RemoveAsync(Guid id);
+        T Update(T entity);
     }
 }

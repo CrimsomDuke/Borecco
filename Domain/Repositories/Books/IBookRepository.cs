@@ -7,13 +7,8 @@ using System.Threading.Tasks;
 
 namespace Domain.Repositories.Books
 {
-    public interface IBookRepository : IRepository
+    public interface IBookRepository : IRepository<Book>
     {
-        Task<List<Book>> GetAllAsync();
-        Task<Book?> GetByIdAsync(Guid id);
-        Task<Book> CreateAsync(Book book);
-        Book Update(Book book);
-        Task<bool> RemoveAsync(Guid id);
 
     }
 }

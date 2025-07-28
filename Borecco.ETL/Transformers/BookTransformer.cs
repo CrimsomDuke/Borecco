@@ -46,7 +46,6 @@ namespace Borecco.ETL.Transformers
                     for(int i = 0; i < batch.Count(); i++)
                     {
                         var bookCsvDto = batch[i];
-
                     }
                 }
 
