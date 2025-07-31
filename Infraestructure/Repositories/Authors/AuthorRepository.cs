@@ -1,4 +1,5 @@
-﻿using Domain.Models.Authors;
+﻿using Application.Utils.Pagination;
+using Domain.Models.Authors;
 using Domain.Repositories.Authors;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,11 @@ namespace Infraestructure.Repositories.Authors
         {
             Author? author = await _context.Authors.FindAsync(id);
             return author;
+        }
+
+        public Task<PagedBasedResult<Author>> GetBySearch(SearchQuery searchQuery)
+        {
+            throw new NotImplementedException("This method is not implemented yet.");
         }
 
         public async Task<Author> InsertUpdateAsync(Author entity)

@@ -1,4 +1,5 @@
-﻿using Domain.DTOs.User;
+﻿using Application.Utils.Pagination;
+using Domain.DTOs.User;
 using Domain.Models.Users;
 using Domain.Repositories.Users;
 using Infraestructure.Context;
@@ -73,6 +74,11 @@ namespace Infraestructure.Repositories.Users
         {
             var user = await _applicationDbContext.Users.FirstAsync(u => u.Id == id);
             return user;
+        }
+
+        public Task<PagedBasedResult<User>> GetBySearch(SearchQuery searchQuery)
+        {
+            throw new NotImplementedException();
         }
 
         public async Task<User?> LoginUserAsync(UserLoginDTO userLoginDTO)

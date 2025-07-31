@@ -1,4 +1,5 @@
-﻿using Domain.Models.Books;
+﻿using Application.Utils.Pagination;
+using Domain.Models.Books;
 using Domain.Repositories.Books;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +38,11 @@ namespace Infraestructure.Repositories.Books
         {
             Book? theBook = await _dbContext.Books.FindAsync(id);
             return theBook;
+        }
+
+        public Task<PagedBasedResult<Book>> GetBySearch(SearchQuery searchQuery)
+        {
+            throw new NotImplementedException();
         }
 
         public async Task<Book> InsertUpdateAsync(Book entity)

@@ -1,4 +1,5 @@
-﻿using Domain.Models.Categories;
+﻿using Application.Utils.Pagination;
+using Domain.Models.Categories;
 using Domain.Repositories.Categories;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +37,11 @@ namespace Infraestructure.Repositories.Categories
         {
             Category? theCategory = await _dbContext.Categories.FindAsync(id);
             return theCategory;
+        }
+
+        public Task<PagedBasedResult<Category>> GetBySearch(SearchQuery searchQuery)
+        {
+            throw new NotImplementedException();
         }
 
         public async Task<Category> InsertUpdateAsync(Category entity)
