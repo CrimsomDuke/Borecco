@@ -3,11 +3,15 @@ using Borecco.ETL.Configuration;
 using Borecco.ETL.Interfaces;
 using Borecco.ETL.Services;
 using Borecco.ETL.Transformers;
+using Domain.Repositories.Authors;
 using Domain.Repositories.Books;
+using Domain.Repositories.Categories;
 using Domain.UnitOfWork;
 using Infraestructure.ApplicationUnitOfWork;
 using Infraestructure.Context;
+using Infraestructure.Repositories.Authors;
 using Infraestructure.Repositories.Books;
+using Infraestructure.Repositories.Categories;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -38,7 +42,11 @@ builder.Services.AddTransient<IBookTransformer, BookTransformer>();
 
 //Own Services
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-builder.Services.AddScoped<IBookRepository, BookRepository>();
+builder.Services.AddScoped<IETLBookRepository, BookRepository>();
+builder.Services.AddScoped<IETLAuthorRepository, AuthorRepository>();
+builder.Services.AddScoped<IETLCategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IETLBookAuthorRepository, BookAuthorRepository>();
+builder.Services.AddScoped<IETLBookCategoryRepository, BookCategoryRepository>();
 
 var host = builder.Build();
 host.Run();

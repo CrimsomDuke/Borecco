@@ -3,6 +3,7 @@ using Domain.EntityTypeConfigurations.Reviews;
 using Domain.Models.Authors;
 using Domain.Models.Books;
 using Domain.Models.Categories;
+using Domain.Models.Recommendations;
 using Domain.Models.Reviews;
 using Domain.Models.Users;
 using Microsoft.EntityFrameworkCore;
@@ -50,6 +51,9 @@ namespace Infraestructure.Context
 
         //Reviews
         public virtual DbSet<Review> Reviews { get; set; }
+
+        //Recommendations
+        public virtual DbSet<RecommendationRequest> RecommendationRequests { get; set; }
 
     }
 }

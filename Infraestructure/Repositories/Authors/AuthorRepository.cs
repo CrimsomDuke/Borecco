@@ -36,15 +36,16 @@ namespace Infraestructure.Repositories.Authors
 
         public async Task<Author> InsertUpdateAsync(Author entity)
         {
-            var theAuthor = await _context.Authors.FirstOrDefaultAsync(a => a.Name == entity.Name);
+            var theAuthor = await _context.Authors
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.Name == entity.Name);
             if (theAuthor == null)
             {
                 await _context.Authors.AddAsync(entity);
                 return entity;
             }
 
-            await _context.Authors.AddAsync(entity);
-            return entity;
+            return theAuthor;
         }
 
         public async Task<bool> RemoveAsync(Guid id)

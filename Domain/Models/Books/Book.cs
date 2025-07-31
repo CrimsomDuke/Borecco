@@ -14,20 +14,20 @@ namespace Domain.Models.Books
         public Guid Id { get; set; }
         
         [Required]
-        [MaxLength(200)]
+        [MaxLength(300)]
         public string Title { get; set; }
 
-        [MaxLength(1000)]
+        [MaxLength(3000)]
         public string Description { get; set; }
 
-        public string ISBN { get; set; }
+        public string? ISBN { get; set; }
 
         public string? ThumbnailUrl { get; set; }
 
         public int NumberOfPages { get; set; } = 0;
 
-        [MaxLength(200)]
-        public string Publisher { get; set; }
+        [MaxLength(300)]
+        public string? Publisher { get; set; }
 
         public DateTime? PublishedDate { get; set; }
 

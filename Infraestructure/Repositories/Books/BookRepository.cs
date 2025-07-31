@@ -2,6 +2,7 @@
 using Domain.Repositories.Books;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +12,7 @@ using System.Threading.Tasks;
 namespace Infraestructure.Repositories.Books
 {
 
-    public class BookRepository : IBookRepository
+    public class BookRepository : IBookRepository, IETLBookRepository
     {
 
         private readonly ApplicationDbContext _dbContext;
@@ -36,6 +37,35 @@ namespace Infraestructure.Repositories.Books
         {
             Book? theBook = await _dbContext.Books.FindAsync(id);
             return theBook;
+        }
+
+        public async Task<Book> InsertUpdateAsync(Book entity)
+        {
+
+            if(entity.Title.IsNullOrEmpty())
+            {
+                return entity;
+            }
+
+            var theBook = await _dbContext.Books
+                .AsNoTracking()
+                .FirstOrDefaultAsync(b => b.Title == entity.Title && !entity.Title.IsNullOrEmpty());
+
+            if(theBook == null)
+            {
+
+                await _dbContext.Books.AddAsync(entity);
+                return entity;
+            }
+
+            //if it exists, we update the entity
+            theBook.Title = entity.Title;
+            theBook.PublishedDate = entity.PublishedDate;
+            theBook.Description = entity.Description.Length > 3000 ? entity.Description.Substring(0, 3000) : entity.Description;
+            theBook.ISBN = entity.ISBN;
+            theBook.ThumbnailUrl = entity.ThumbnailUrl;
+
+            return entity;
         }
 
         public async Task<bool> RemoveAsync(Guid id)
