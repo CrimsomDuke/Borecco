@@ -25,19 +25,18 @@ namespace Infraestructure.Repositories.Books
             bookAuthor.Id = Guid.NewGuid();
 
             // Verify both ends exist first
-            var bookExists = await _context.Books.AnyAsync(b => b.Id == bookAuthor.BookId);
-            var authorExists = await _context.Authors.AnyAsync(a => a.Id == bookAuthor.AuthorId);
+            var bookExists = await _context.Books.AsNoTracking().AnyAsync(b => b.Id == bookAuthor.BookId);
+            var authorExists = await _context.Authors.AsNoTracking().AnyAsync(a => a.Id == bookAuthor.AuthorId);
 
             if (!bookExists || !authorExists)
             {
+                Console.WriteLine($"Book or Author does not exist for BookAuthor with BookId: {bookAuthor.BookId} and AuthorId: {bookAuthor.AuthorId}");
                 return bookAuthor;
             }
 
-            // Check if relationship exists using raw SQL to avoid tracking issues
-            FormattableString formattableString = $@"SELECT COUNT(*) FROM BookAuthors 
-                WHERE BookId = {bookAuthor.BookId} AND AuthorId = {bookAuthor.AuthorId}";
-
-            var exists = await _context.Database.ExecuteSqlAsync(formattableString) > 0;
+            
+            var exists = await _context.BookAuthors
+                .AnyAsync(ba => ba.BookId == bookAuthor.BookId && ba.AuthorId == bookAuthor.AuthorId);
 
             if (!exists)
             {

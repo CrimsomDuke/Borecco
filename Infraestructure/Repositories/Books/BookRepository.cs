@@ -48,7 +48,6 @@ namespace Infraestructure.Repositories.Books
             }
 
             var theBook = await _dbContext.Books
-                .AsNoTracking()
                 .FirstOrDefaultAsync(b => b.Title == entity.Title && !entity.Title.IsNullOrEmpty());
 
             if(theBook == null)
@@ -65,7 +64,7 @@ namespace Infraestructure.Repositories.Books
             theBook.ISBN = entity.ISBN;
             theBook.ThumbnailUrl = entity.ThumbnailUrl;
 
-            return entity;
+            return theBook;
         }
 
         public async Task<bool> RemoveAsync(Guid id)

@@ -57,6 +57,7 @@ namespace Borecco.ETL.Transformers
                 IEnumerable<BooksDatasetCsvDTO> books = _csvTransformer.TransformCsvToModel<BooksDatasetCsvDTO>();
 
             int batchSize = 500;
+            int MidBatchSize = batchSize / 2;
 
             List<Author> authors = new List<Author>();
             List<Category> categories = new List<Category>();
@@ -66,48 +67,45 @@ namespace Borecco.ETL.Transformers
             List<BookCategory> bookCategories = new List<BookCategory>();
 
             foreach (var batch in books.Chunk(batchSize))
+            {
+                try
                 {
-                    try
+                    for (int i = 0; i < batch.Count(); i++)
                     {
-                        for (int i = 0; i < batch.Count(); i++)
+                        BooksDatasetCsvDTO bookCsvDto = batch[i];
+
+                        Book? book = await ProcessBook(bookCsvDto);
+
+                        if(book == null || book.Title.IsNullOrEmpty())
                         {
-                            BooksDatasetCsvDTO bookCsvDto = batch[i];
+                            continue;
+                        }
 
-                            Book? book = await ProcessBook(bookCsvDto);
-
-                            if(book == null || book.Title.IsNullOrEmpty())
-                            {
-                                continue;
-                            }
-
-                            authors = await ProcessAuthors(bookCsvDto);
-                            categories = await ProcessCategories(bookCsvDto);
+                        authors = await ProcessAuthors(bookCsvDto);
+                        categories = await ProcessCategories(bookCsvDto);
 
                         bookAuthors.AddRange(CreateBookAuthorsInMemory(book, authors));
                         bookCategories.AddRange(CreateBookCategoriessInMemory(book, categories));
 
-                        _logger.LogInformation($"Processed book: {book.Title} with {authors.Count} authors and {categories.Count} categories.");
-                        
-                        if(i % 100 == 0)
+                        if(i % MidBatchSize == 0)
                         {
                             await _unitOfWork.Commit();
-                            Console.WriteLine($"Committed {i} books to the database.");
                         }
                     }
                         Console.WriteLine($"Processed batch of {batch.Count()} books.");
                     }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, "Error while transforming books CSV to model.");
-                        throw;
-                    }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error while transforming books CSV to model.");
+                    throw;
+                }
             }
 
-            for(int i = 0; i < bookAuthors.Count; i++)
+            for (int i = 0; i < bookAuthors.Count; i++)
             {
                 BookAuthor bookAuthor = bookAuthors[i];
                 await _bookAuthorRepository.CreateIfNotExists(bookAuthor);
-                if(i % 100 == 0)
+                if(i % MidBatchSize == 0)
                 {
                     await _unitOfWork.Commit();
                     Console.WriteLine($"Committed {i} book authors to the database.");
@@ -118,12 +116,14 @@ namespace Borecco.ETL.Transformers
             {
                 BookCategory bookCategory = bookCategories[i];
                 await _bookCategoryRepository.CreateIfNotExists(bookCategory);
-                if (i % 100 == 0)
+                if (i % MidBatchSize == 0)
                 {
                     await _unitOfWork.Commit();
                     Console.WriteLine($"Committed {i} book authors to the database.");
                 }
             }
+
+            _logger.LogInformation("Finished transformation of books CSV to model.");
         }
 
         private async Task<Book?> ProcessBook(BooksDatasetCsvDTO bookDto)
@@ -149,7 +149,7 @@ namespace Borecco.ETL.Transformers
                 return null;
             }
 
-            await _bookRepository.InsertUpdateAsync(theBook);
+            theBook = await _bookRepository.InsertUpdateAsync(theBook);
             return theBook;
         }
 
@@ -176,7 +176,7 @@ namespace Borecco.ETL.Transformers
                     Name = authorName
                 };
 
-                await _authorRepository.InsertUpdateAsync(author);
+                author = await _authorRepository.InsertUpdateAsync(author);
                 authors.Add(author);
             }
 
@@ -192,7 +192,7 @@ namespace Borecco.ETL.Transformers
                 return categories;
             }
 
-            List<string> categoriesName = bookDto.categories.Split(";").Select(c => c.Trim()).ToList();
+            List<string> categoriesName = bookDto.categories.Split(",").Select(c => c.Trim()).ToList();
 
             bool transformedAlready = false;
 
@@ -223,7 +223,7 @@ namespace Borecco.ETL.Transformers
                 {
                     Name = filteredName
                 };
-                await _categoryRepository.InsertUpdateAsync(category);
+                category = await _categoryRepository.InsertUpdateAsync(category);
                 categories.Add(category);
             }
             return categories;
