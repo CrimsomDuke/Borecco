@@ -25,7 +25,7 @@ namespace Borecco.ETL
                     var bookTransformer = scope.ServiceProvider.GetRequiredService<IBookTransformer>();
 
                     await bookTransformer.LoadCsvBooksToDb();
-                    _logger.LogInformation("CSV to DB transformation started.");
+                    _logger.LogInformation("CSV to DB transformation.");
                 }
             }catch(Exception ex)
             {

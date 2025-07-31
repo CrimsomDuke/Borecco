@@ -14,6 +14,12 @@ using Infraestructure.Repositories.Users;
 using Microsoft.OpenApi.Models;
 using Domain.UnitOfWork;
 using Infraestructure.ApplicationUnitOfWork;
+using Domain.Repositories.Books;
+using Infraestructure.Repositories.Books;
+using Domain.Repositories.Authors;
+using Infraestructure.Repositories.Authors;
+using Domain.Repositories.Categories;
+using Infraestructure.Repositories.Categories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -94,6 +100,9 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 
 //Own Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IBookRepository, BookRepository>();
+builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
 var app = builder.Build();
 
