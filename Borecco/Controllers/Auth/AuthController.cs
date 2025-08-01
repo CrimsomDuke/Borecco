@@ -57,7 +57,7 @@ namespace Borecco.Controllers.Auth
                 {
                     return BadRequest(new { message = "User creation data cannot be null" });
                 }
-                var user = await _userRepository.CreateUserAsync(userCreateData);
+                var user = await _userRepository.CreateUserAsync(userCreateData.Username, userCreateData.Email, userCreateData.Password);
 
                 await _unitOfWork.Commit();
 
@@ -85,7 +85,7 @@ namespace Borecco.Controllers.Auth
                     return BadRequest(new { message = "User login data cannot be null" });
                 }
 
-                var user = await _userRepository.LoginUserAsync(userLoginData);
+                var user = await _userRepository.LoginUserAsync(userLoginData.Username, userLoginData.Password);
                 if (user == null)
                 {
                     return StatusCode(404, new { message = "Invalid Username or Password" });

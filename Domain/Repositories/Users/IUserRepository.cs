@@ -12,7 +12,7 @@ namespace Domain.Repositories.Users
     public interface IUserRepository : IRepository<User>
     {
 
-        Task<User> CreateUserAsync(UserCreateDTO userCreateData);
-        Task<User?> LoginUserAsync(UserLoginDTO userLoginDTO);
+        Task<User> CreateUserAsync(string username, string email, string password);
+        Task<User?> LoginUserAsync(string username, string password);
     }
 }

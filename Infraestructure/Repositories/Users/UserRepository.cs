@@ -5,6 +5,7 @@ using Domain.Repositories.Users;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,26 +31,21 @@ namespace Infraestructure.Repositories.Users
             throw new NotImplementedException();
         }
 
-        public async Task<User> CreateUserAsync(UserCreateDTO userCreateData)
+        public async Task<User> CreateUserAsync(string username, string email, string password)
         {
             try
             {
-                if(userCreateData == null)
+                if(username.IsNullOrEmpty() || email.IsNullOrEmpty() || password.IsNullOrEmpty())
                 {
-                    throw new ArgumentNullException(nameof(userCreateData), "User creation data cannot be null");
-                }
-
-                if(string.IsNullOrWhiteSpace(userCreateData.Username) || string.IsNullOrWhiteSpace(userCreateData.Email) || string.IsNullOrWhiteSpace(userCreateData.Password))
-                {
-                    throw new ArgumentException("Username, Email, and Password cannot be empty");
+                    throw new ArgumentNullException("User creation data cannot be null");
                 }
 
                 var user = new User
                 {
                     Id = Guid.NewGuid(),
-                    Username = userCreateData.Username,
-                    Email = userCreateData.Email,
-                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(userCreateData.Password)
+                    Username = username,
+                    Email = email,
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(password)
                 };
 
                 await _applicationDbContext.Users.AddAsync(user);
@@ -81,21 +77,17 @@ namespace Infraestructure.Repositories.Users
             throw new NotImplementedException();
         }
 
-        public async Task<User?> LoginUserAsync(UserLoginDTO userLoginDTO)
+        public async Task<User?> LoginUserAsync(string username, string password)
         {
             try
             {
-                if (userLoginDTO == null)
-                {
-                    throw new ArgumentNullException(nameof(userLoginDTO), "User login data cannot be null");
-                }
-                if (string.IsNullOrWhiteSpace(userLoginDTO.Username) || string.IsNullOrWhiteSpace(userLoginDTO.Password))
+                if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
                 {
                     throw new ArgumentException("Username and Password cannot be empty");
                 }
-                var user = await _applicationDbContext.Users.FirstOrDefaultAsync(u => u.Username == userLoginDTO.Username);
+                var user = await _applicationDbContext.Users.FirstOrDefaultAsync(u => u.Username == username);
 
-                if (user == null || !BCrypt.Net.BCrypt.Verify(userLoginDTO.Password, user.PasswordHash))
+                if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
                 {
                     return null;
                 }

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Domain.DTOs.Auth
+namespace Application.DTOs.Auth
 {
     public sealed record TokenResult(
         string Token,
