@@ -1,4 +1,5 @@
 ﻿using Domain.Models.Authors;
+using Domain.Models.Categories;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -31,7 +32,8 @@ namespace Domain.Models.Books
 
         public DateTime? PublishedDate { get; set; }
 
-        public List<Author> Authors { get; set; } = new List<Author>();
+        public List<BookAuthor> BookAuthors { get; set; } = new List<BookAuthor>();
+        public List<BookCategory> BookCategories { get; set; } = new List<BookCategory>();
 
         public Book()
         {
@@ -40,7 +42,9 @@ namespace Domain.Models.Books
             Description = string.Empty;
             Publisher = string.Empty;
             PublishedDate = DateTime.MinValue;
-            Authors = new List<Author>();
+            ThumbnailUrl = string.Empty;
+            BookAuthors = new List<BookAuthor>();
+            BookCategories = new List<BookCategory>();
         }
 
     }

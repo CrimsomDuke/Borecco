@@ -19,12 +19,12 @@ namespace Domain.Models.Authors
 
         public DateTime? BirthDate { get; set; }
 
-        public List<Book> Books { get; set; } = new List<Book>();
+        public List<BookAuthor> BookAuthors { get; set; }
 
         public Author() { 
             Id = Guid.NewGuid();
             Name = string.Empty;
-            Books = new List<Book>();
+            BookAuthors = new List<BookAuthor>();
             BirthDate = DateTime.MinValue;
         }
 

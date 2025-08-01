@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Domain.Models.Books;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -16,10 +17,13 @@ namespace Domain.Models.Categories
         [MaxLength(150)]
         public string Name { get; set; }
 
+        public List<BookCategory> BookCategories { get; set; } = new List<BookCategory>();
+
         public Category()
         {
             Id = Guid.Empty;
             Name = string.Empty;
+            BookCategories = new List<BookCategory>();
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Domain.EntityTypeConfigurations;
+using Domain.EntityTypeConfigurations.Books;
 using Domain.EntityTypeConfigurations.Reviews;
 using Domain.Models.Authors;
 using Domain.Models.Books;
@@ -27,6 +28,8 @@ namespace Infraestructure.Context
         {
             modelBuilder.ApplyConfiguration<User>(new UserEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration<Review>(new ReviewEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration<BookAuthor>(new BookAuthorEntityTypeConfiguration());
+            modelBuilder.ApplyConfiguration<BookCategory>(new BookCategoryEntityTypeConfiguration());
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

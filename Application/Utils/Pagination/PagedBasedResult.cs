@@ -15,11 +15,11 @@ namespace Application.Utils.Pagination
         public string? ErrorMessage { get; set; } = null;
         public bool IsSuccess { get; set; } = true;
 
-        public List<T> items { get; set; } = new List<T>();
+        public List<T> Items { get; set; } = new List<T>();
 
         public PagedBasedResult()
         {
-            items = new List<T>();
+            Items = new List<T>();
         }
 
         public PagedBasedResult(string searchTerm, int pageNumber, int pageSize, int totalCount, List<T> items)
@@ -28,7 +28,7 @@ namespace Application.Utils.Pagination
             PageNumber = pageNumber;
             PageSize = pageSize;
             TotalCount = totalCount;
-            this.items = items;
+            this.Items = items;
         }
     }
 }

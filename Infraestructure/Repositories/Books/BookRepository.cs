@@ -36,13 +36,50 @@ namespace Infraestructure.Repositories.Books
 
         public async Task<Book?> GetByIdAsync(Guid id)
         {
-            Book? theBook = await _dbContext.Books.FindAsync(id);
+            Book? theBook = await _dbContext.Books
+                .Include(b => b.BookAuthors)
+                    .ThenInclude(ba => ba.Author)
+                .Include(b => b.BookCategories)
+                    .ThenInclude(c => c.Category)
+                .FirstOrDefaultAsync(b => b.Id == id);
             return theBook;
         }
 
-        public Task<PagedBasedResult<Book>> GetBySearch(SearchQuery searchQuery)
+        public async Task<PagedBasedResult<Book>> GetBySearch(SearchQuery searchQuery)
         {
-            throw new NotImplementedException();
+
+            PagedBasedResult<Book> result = new PagedBasedResult<Book>();
+
+            try
+            {
+                var searchTerm = searchQuery.Search + "";
+                IQueryable<Book> queryable = _dbContext.Books
+                    .Include(b => b.BookAuthors)
+                        .ThenInclude(ba => ba.Author);
+
+                queryable = queryable.Where(b => b.Title.Contains(searchTerm) ||
+                    b.BookAuthors.Any(a => a.Author.Name.Contains(searchTerm)) 
+                    //|| b.Categories.Any(c => c.Name.Contains(searchTerm))
+                    );
+
+                int total = await queryable.CountAsync();
+
+                queryable = queryable.Skip(searchQuery.PageNumber * searchQuery.PageSize)
+                    .Take(searchQuery.PageSize);
+
+                result.TotalCount = total;
+                result.PageSize = searchQuery.PageSize;
+                result.PageNumber = searchQuery.PageNumber;
+                result.Items = await queryable.ToListAsync();
+                result.IsSuccess = true;
+            }
+            catch(Exception ex)
+            {
+                result.IsSuccess = false;
+                result.ErrorMessage = ex.Message;
+            }
+
+            return result;
         }
 
         public async Task<Book> InsertUpdateAsync(Book entity)

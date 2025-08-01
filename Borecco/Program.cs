@@ -20,6 +20,8 @@ using Domain.Repositories.Authors;
 using Infraestructure.Repositories.Authors;
 using Domain.Repositories.Categories;
 using Infraestructure.Repositories.Categories;
+using System.Text.Json.Serialization;
+using Newtonsoft.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,6 +61,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddSerilog(logger);
 
 builder.Services.AddControllers();
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -122,10 +125,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapControllerRoute(
-    name: "default",
-    pattern: "api/{controller=Home}/{action=Index}/{id?}"
-);
+app.MapControllers();
 
 app.Use(async (context, next) =>
 {

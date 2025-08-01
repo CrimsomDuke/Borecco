@@ -1,4 +1,5 @@
-﻿using Domain.Models.Books;
+﻿using Application.Utils.Pagination;
+using Domain.Models.Books;
 using Domain.Repositories.Books;
 using Domain.UnitOfWork;
 using Microsoft.AspNetCore.Authorization;
@@ -20,14 +21,21 @@ namespace Borecco.Controllers.Books
             _unitOfWork = unitOfWork;
         }
 
-        [HttpGet("api/[controller]/[action]")]
+        [HttpPost("api/[controller]/[action]")]
         //[Authorize]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Search([FromBody] SearchQuery searchQuery)
         {
             try
             {
-                List<Book> books = await _bookRepository.GetAllAsync();
-                return Json(books);
+
+                searchQuery.PageSize = searchQuery.PageSize <= 100 ? searchQuery.PageSize : 100;
+
+                PagedBasedResult<Book> result = await _bookRepository.GetBySearch(searchQuery);
+                if (!result.IsSuccess){
+                    return BadRequest(new { error = result.ErrorMessage });
+                }
+
+                return Json(result);
             }
             catch(Exception ex)
             {
@@ -39,5 +47,25 @@ namespace Borecco.Controllers.Books
                 return StatusCode(500, "Internal server error while fetching books.");
             }
         }
+
+        [HttpGet("api/[controller]/{id}")]
+        public async Task<IActionResult> GetBookById(Guid id)
+        {
+            try
+            {
+                Book? theBook = await _bookRepository.GetByIdAsync(id);
+                if(theBook == null)
+                {
+                    return NotFound("Book not found");
+                }
+
+                return Json(theBook);
+            }catch(Exception ex)
+            {
+                _logger.LogInformation(ex, "Error while fetching book by Id");
+                return StatusCode(500, "Internal Server Error");
+            }
+        }
+
     }
 }

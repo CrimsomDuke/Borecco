@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace Domain.Models.Books
@@ -18,7 +19,6 @@ namespace Domain.Models.Books
 
         [Required]
         public Guid CategoryId { get; set; }
-
         public Book Book { get; set; }
         public Category Category { get; set; }
 
