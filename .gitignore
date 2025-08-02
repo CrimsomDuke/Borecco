@@ -61,3 +61,6 @@
 # User-specific files
 *.userprefs
 *.lock.json
+
+# ML Models
+**/Models/*.zip

@@ -1,4 +1,5 @@
-﻿using Domain.DTOs.User;
+﻿using Application.DTOs.User;
+using Borecco.Profiling.Users;
 using Domain.Models;
 using Domain.Repositories.Users;
 using Domain.Services.Auth;
@@ -37,7 +38,7 @@ namespace Borecco.Controllers.Auth
         {
             try {
                 var users = await _userRepository.GetAllAsync();
-                var userDtos = users.Select(u => UserDTO.FromUserModel(u)).ToList();
+                var userDtos = users.Select(u => UsersProfiling.FromUserModelToUserDTO(u)).ToList();
                 return Ok(new { users = userDtos });
             }
             catch(Exception ex)

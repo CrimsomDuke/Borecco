@@ -1,5 +1,4 @@
 ﻿using Application.Utils.Pagination;
-using Domain.DTOs.User;
 using Domain.Models.Users;
 using Domain.Repositories.Users;
 using Infraestructure.Context;

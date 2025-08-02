@@ -22,6 +22,8 @@ using Domain.Repositories.Categories;
 using Infraestructure.Repositories.Categories;
 using System.Text.Json.Serialization;
 using Newtonsoft.Json;
+using Borecco.Executions;
+using Infraestructure.Services.ML;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -99,6 +101,20 @@ builder.Services.AddSwaggerGen(c =>
 
 
 builder.Services.AddCors();
+
+
+//EXECUTIONS
+ModelTrainingExecution execution = new ModelTrainingExecution();
+string? modelPath = Path.Combine("../Infraestructure/Services/Models/", "BoreccoModel.zip");
+using (var scope = builder.Services.BuildServiceProvider().CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    var loggerTrainer = scope.ServiceProvider.GetRequiredService<ILogger<BoreccoModelTrainer>>();
+    if (!dbContext.Books.Any() || !File.Exists(modelPath))
+    {
+        execution.Execute(modelPath, dbContext, loggerTrainer);
+    }
+}
 
 // Own Services
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
