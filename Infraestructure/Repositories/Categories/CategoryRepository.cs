@@ -46,16 +46,25 @@ namespace Infraestructure.Repositories.Categories
 
         public async Task<Category> InsertUpdateAsync(Category entity)
         {
-            Category? theCategory = await _dbContext.Categories
-                .AsNoTracking()
-                .FirstOrDefaultAsync(c => c.Name == entity.Name);
-            if(theCategory == null)
+
+            Category? localCategory = _dbContext.Categories.Local
+                .FirstOrDefault(c => c.Name.ToUpper().Contains(entity.Name.ToUpper()));
+
+            if(localCategory != null)
             {
-                await _dbContext.Categories.AddAsync(entity);
-                return entity;
+                return localCategory;
             }
 
-            return theCategory;
+            Category? theDbCategory = await _dbContext.Categories
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.Name.ToUpper().Contains(entity.Name.ToUpper()));
+            if(theDbCategory != null)
+            {
+                return theDbCategory;
+            }
+
+            await _dbContext.Categories.AddAsync(entity);
+            return entity;
         }
 
         public async Task<bool> RemoveAsync(Guid id)

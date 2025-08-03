@@ -42,16 +42,25 @@ namespace Infraestructure.Repositories.Authors
 
         public async Task<Author> InsertUpdateAsync(Author entity)
         {
-            var theAuthor = await _context.Authors
-                .AsNoTracking()
-                .FirstOrDefaultAsync(a => a.Name == entity.Name);
-            if (theAuthor == null)
+
+            var localAuthor = _context.Authors.Local
+                .FirstOrDefault(a => a.Name.ToUpper().Contains(entity.Name.ToUpper()));
+
+            if(localAuthor != null)
             {
-                await _context.Authors.AddAsync(entity);
-                return entity;
+                return localAuthor;
             }
 
-            return theAuthor;
+            var theDbAuthor = await _context.Authors
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.Name.ToUpper().Contains(entity.Name.ToUpper()));
+            if (theDbAuthor != null)
+            {
+                return theDbAuthor;
+            }
+
+            await _context.Authors.AddAsync(entity);
+            return entity;
         }
 
         public async Task<bool> RemoveAsync(Guid id)

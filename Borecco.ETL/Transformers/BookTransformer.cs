@@ -53,15 +53,14 @@ namespace Borecco.ETL.Transformers
 
         public async Task LoadCsvBooksToDb()
         {
-                _logger.LogInformation("Starting transformation of books CSV to model.");
-                IEnumerable<BooksDatasetCsvDTO> books = _csvTransformer.TransformCsvToModel<BooksDatasetCsvDTO>();
+            _logger.LogInformation("Starting transformation of books CSV to model.");
+            IEnumerable<BooksDatasetCsvDTO> books = _csvTransformer.TransformCsvToModel<BooksDatasetCsvDTO>();
 
             int batchSize = 500;
-            int MidBatchSize = batchSize / 2;
+            int batchMidSize = batchSize / 4;
 
             List<Author> authors = new List<Author>();
             List<Category> categories = new List<Category>();
-
 
             List<BookAuthor> bookAuthors = new List<BookAuthor>();
             List<BookCategory> bookCategories = new List<BookCategory>();
@@ -87,7 +86,7 @@ namespace Borecco.ETL.Transformers
                         bookAuthors.AddRange(CreateBookAuthorsInMemory(book, authors));
                         bookCategories.AddRange(CreateBookCategoriessInMemory(book, categories));
 
-                        if(i % MidBatchSize == 0)
+                        if(i % batchMidSize == 0)
                         {
                             await _unitOfWork.Commit();
                         }
@@ -105,7 +104,7 @@ namespace Borecco.ETL.Transformers
             {
                 BookAuthor bookAuthor = bookAuthors[i];
                 await _bookAuthorRepository.CreateIfNotExists(bookAuthor);
-                if(i % MidBatchSize == 0)
+                if(i % batchMidSize == 0)
                 {
                     await _unitOfWork.Commit();
                     Console.WriteLine($"Committed {i} book authors to the database.");
@@ -116,7 +115,7 @@ namespace Borecco.ETL.Transformers
             {
                 BookCategory bookCategory = bookCategories[i];
                 await _bookCategoryRepository.CreateIfNotExists(bookCategory);
-                if (i % MidBatchSize == 0)
+                if (i % batchMidSize == 0)
                 {
                     await _unitOfWork.Commit();
                     Console.WriteLine($"Committed {i} book authors to the database.");
@@ -173,7 +172,7 @@ namespace Borecco.ETL.Transformers
 
                 Author author = new Author
                 {
-                    Name = authorName
+                    Name = authorName.Trim()
                 };
 
                 author = await _authorRepository.InsertUpdateAsync(author);
@@ -221,7 +220,7 @@ namespace Borecco.ETL.Transformers
 
                 Category category = new Category
                 {
-                    Name = filteredName
+                    Name = filteredName.Trim()
                 };
                 category = await _categoryRepository.InsertUpdateAsync(category);
                 categories.Add(category);
