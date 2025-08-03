@@ -11,8 +11,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.ML;
 using Microsoft.ML.Data;
 using Microsoft.ML.Trainers;
+using Domain.Configurations;
 
-namespace Infraestructure.Services.ML
+namespace Infraestructure.Services.ML.ModelTrainers
 {
     public class BoreccoModelTrainer
     {
@@ -20,12 +21,14 @@ namespace Infraestructure.Services.ML
         private readonly MLContext _mlContext;
         private readonly ApplicationDbContext _dbContext;
 
-        private readonly string PATH_MODEL_SAVE = Path.Combine("../Infraestructure/Services/Models", "BoreccoModel.zip");
+        private string PATH_MODEL_SAVE;
 
-        public BoreccoModelTrainer(ApplicationDbContext dbContext, ILogger<BoreccoModelTrainer> logger)
+        public BoreccoModelTrainer(ApplicationDbContext dbContext, ILogger<BoreccoModelTrainer> logger,
+            string modelPath)
         {
             _logger = logger;
             _dbContext = dbContext;
+            PATH_MODEL_SAVE = modelPath;
             _mlContext = new MLContext(seed: 42);
         }
 
@@ -95,7 +98,7 @@ namespace Infraestructure.Services.ML
                 {
                     Title = b.Title,
                     Description = b.Description,
-                    NumberOfPages = (float)b.NumberOfPages,
+                    NumberOfPages = b.NumberOfPages,
                     AuthorsNames = string.Join(",", b.BookAuthors.Select(ba => ba.Author.Name).ToArray()),
                     CategoriesNames = string.Join(",", b.BookCategories.Select(bc => bc.Category.Name).ToArray()),
                 }).ToList();

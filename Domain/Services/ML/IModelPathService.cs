@@ -6,7 +6,8 @@ using System.Threading.Tasks;
 
 namespace Domain.Services.ML
 {
-    public interface IBookRecommender
+    public interface IModelPathService
     {
+        string GetBoreccoModelPath();
     }
 }

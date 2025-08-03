@@ -23,6 +23,9 @@ using Infraestructure.Repositories.Categories;
 using System.Text.Json.Serialization;
 using Newtonsoft.Json;
 using Borecco.Executions;
+using Infraestructure.Services.ML.ModelTrainers;
+using Domain.Services.ML;
+using Infraestructure.Services.ML.Utils;
 using Infraestructure.Services.ML;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -43,7 +46,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlSer
 
 //CONFIGURATIONS
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
-
+builder.Services.Configure<ModelsSettings>(builder.Configuration.GetSection("Models"));
 
 //SERVICES
 var secretKey = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()?.SecretKey;
@@ -104,8 +107,8 @@ builder.Services.AddCors();
 
 
 //EXECUTIONS
+string modelPath = Path.Combine(builder.Configuration.GetSection("Models").Get<ModelsSettings>().Path, "BoreccoModel.zip");
 ModelTrainingExecution execution = new ModelTrainingExecution();
-string? modelPath = Path.Combine("../Infraestructure/Services/Models/", "BoreccoModel.zip");
 using (var scope = builder.Services.BuildServiceProvider().CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -119,6 +122,8 @@ using (var scope = builder.Services.BuildServiceProvider().CreateScope())
 // Own Services
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IModelPathService, ModelPathService>();
+builder.Services.AddScoped<IBookRecommenderService, BookRecommenderService>();
 
 //Own Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();

@@ -1,6 +1,6 @@
 ﻿using Domain.Services.ML;
 using Infraestructure.Context;
-using Infraestructure.Services.ML;
+using Infraestructure.Services.ML.ModelTrainers;
 
 namespace Borecco.Executions
 {
@@ -17,7 +17,7 @@ namespace Borecco.Executions
                 return false;
             }
 
-            _boreccoModelTrainer = new BoreccoModelTrainer(dbContext, logger);
+            _boreccoModelTrainer = new BoreccoModelTrainer(dbContext, logger, modelPath);
             _boreccoModelTrainer.TrainAndSave();
 
             bool modelSaved = File.Exists(modelPath);
