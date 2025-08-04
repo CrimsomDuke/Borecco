@@ -10,7 +10,7 @@ namespace Application.DTOs.Books
     {
         public string Title { get; set; }
         public string Description { get; set; }
-        public float NumberOfPages { get; set; } = 0;
+        public long NumberOfPages { get; set; } = 0;
         public string AuthorsNames { get; set; }
         public string CategoriesNames { get; set; }
     }

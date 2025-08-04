@@ -26,6 +26,8 @@
     <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
     <PackageReference Include="Serilog.Sinks.PeriodicBatching" Version="5.0.0" />
 
+    <EmbeddedResource Include="DataFiles\StoredProcedures\*.sql"/>
+
     <ProjectReference Include="../Domain/Domain.csproj" />
     <ProjectReference Include="../Application/Application.csproj" />  
   </ItemGroup>

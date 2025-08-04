@@ -12,6 +12,8 @@ using Microsoft.ML;
 using Microsoft.ML.Data;
 using Microsoft.ML.Trainers;
 using Domain.Configurations;
+using Domain.Models.Users;
+using System.Data;
 
 namespace Infraestructure.Services.ML.ModelTrainers
 {
@@ -32,11 +34,11 @@ namespace Infraestructure.Services.ML.ModelTrainers
             _mlContext = new MLContext(seed: 42);
         }
 
-        public void TrainAndSave()
+        public async Task TrainAndSave()
         {
             try
             {
-                List<BookFlattenedDTO> books = FlattenInputBook();
+                List<BookFlattenedDTO> books = await FlattenInputBook();
 
                 IDataView trainingData = _mlContext.Data.LoadFromEnumerable(books);
 
@@ -68,14 +70,8 @@ namespace Infraestructure.Services.ML.ModelTrainers
                         "CategoriesNamesFeaturized",
                         "NumberOfPagesNormalized"));
 
-                //Define trainer
-                var trainer = _mlContext.Clustering.Trainers
-                    .KMeans(new KMeansTrainer.Options { NumberOfClusters = 10 });
-
-                var trainingPipeline = pipeline.Append(trainer);
-
                 //train
-                ITransformer model = trainingPipeline.Fit(trainingData);
+                ITransformer model = pipeline.Fit(trainingData);
 
                 // Save the model to a file
                 _mlContext.Model.Save(model, trainingData.Schema, PATH_MODEL_SAVE);
@@ -87,23 +83,32 @@ namespace Infraestructure.Services.ML.ModelTrainers
             }
         }
 
-        private List<BookFlattenedDTO> FlattenInputBook()
+        private async Task<List<BookFlattenedDTO>> FlattenInputBook()
         {
-            List<BookFlattenedDTO> flattenedBooks = _dbContext.Books
-                .Include(b => b.BookAuthors)
-                    .ThenInclude(ba => ba.Author)
-                .Include(b => b.BookCategories)
-                    .ThenInclude(c => c.Category)
-                .Select(b => new BookFlattenedDTO
-                {
-                    Title = b.Title,
-                    Description = b.Description,
-                    NumberOfPages = b.NumberOfPages,
-                    AuthorsNames = string.Join(",", b.BookAuthors.Select(ba => ba.Author.Name).ToArray()),
-                    CategoriesNames = string.Join(",", b.BookCategories.Select(bc => bc.Category.Name).ToArray()),
-                }).ToList();
+            using var command = _dbContext.Database.GetDbConnection().CreateCommand();
+            command.CommandText = "usp_GetBooksForBorecco";
+            command.CommandType = System.Data.CommandType.StoredProcedure;
 
-            return flattenedBooks;
+            await _dbContext.Database.OpenConnectionAsync();
+
+            using var reader = await command.ExecuteReaderAsync();
+
+            var results = new List<BookFlattenedDTO>();
+
+            while (await reader.ReadAsync())
+            {
+                _logger.LogDebug("Schema: " + reader.GetSchemaTable().Columns.ToString());
+                 results.Add(new BookFlattenedDTO
+                {
+                    Title = reader.GetString(1),
+                    Description = reader.GetString(2),
+                    NumberOfPages = (long)reader.GetInt64(3),
+                    AuthorsNames = reader.GetString(4),
+                    CategoriesNames = reader.GetString(5)
+                }); ;
+            }
+
+            return results;
         }
     }
 }

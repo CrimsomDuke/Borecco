@@ -9,7 +9,7 @@ namespace Borecco.Executions
 
         private BoreccoModelTrainer _boreccoModelTrainer;
 
-        public bool Execute(string modelPath, ApplicationDbContext dbContext, ILogger<BoreccoModelTrainer> logger)
+        public async Task<bool> Execute(string modelPath, ApplicationDbContext dbContext, ILogger<BoreccoModelTrainer> logger)
         {
             bool modelExists = File.Exists(modelPath);
             if (modelExists)
@@ -18,7 +18,7 @@ namespace Borecco.Executions
             }
 
             _boreccoModelTrainer = new BoreccoModelTrainer(dbContext, logger, modelPath);
-            _boreccoModelTrainer.TrainAndSave();
+            await _boreccoModelTrainer.TrainAndSave();
 
             bool modelSaved = File.Exists(modelPath);
             return modelSaved;

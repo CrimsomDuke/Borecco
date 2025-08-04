@@ -115,7 +115,7 @@ using (var scope = builder.Services.BuildServiceProvider().CreateScope())
     var loggerTrainer = scope.ServiceProvider.GetRequiredService<ILogger<BoreccoModelTrainer>>();
     if (!dbContext.Books.Any() || !File.Exists(modelPath))
     {
-        execution.Execute(modelPath, dbContext, loggerTrainer);
+        await execution.Execute(modelPath, dbContext, loggerTrainer);
     }
 }
 
