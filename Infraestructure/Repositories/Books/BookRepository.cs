@@ -1,9 +1,9 @@
-﻿using Application.Utils.Pagination;
-using Domain.Models.Books;
+﻿using Domain.Models.Books;
 using Domain.Repositories.Books;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Shared.Utils.Pagination;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -82,6 +82,20 @@ namespace Infraestructure.Repositories.Books
             return result;
         }
 
+        public async Task<List<Book>> GetNByRandom(int n)
+        {
+            List<Book> books = await _dbContext.Books
+                .Include(b => b.BookAuthors)
+                    .ThenInclude(ba => ba.Author)
+                .Include(b => b.BookCategories)
+                    .ThenInclude(c => c.Category)
+                .OrderBy(b => Guid.NewGuid())
+                .Take(n)
+                .ToListAsync();
+
+            return books;
+        }
+
         public async Task<Book> InsertUpdateAsync(Book entity)
         {
 
@@ -120,6 +134,11 @@ namespace Infraestructure.Repositories.Books
             }
 
             return false;
+        }
+
+        public Task<int> TotalAsync()
+        {
+            return _dbContext.Books.CountAsync();
         }
 
         public Book Update(Book book)

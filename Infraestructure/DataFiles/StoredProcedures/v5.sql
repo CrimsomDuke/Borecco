@@ -47,8 +47,8 @@
 		Title,
 		Description,
 		NumberOfPages,
-		AuthorsNames,
-		CategoriesNames
+		ISNULL(AuthorsNames, '-'),
+		ISNULL(CategoriesNames, '')
 	FROM #temp_results
 
 	DROP TABLE #temp_results;

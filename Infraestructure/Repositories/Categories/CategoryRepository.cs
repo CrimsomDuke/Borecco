@@ -1,8 +1,8 @@
-﻿using Application.Utils.Pagination;
-using Domain.Models.Categories;
+﻿using Domain.Models.Categories;
 using Domain.Repositories.Categories;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
+using Shared.Utils.Pagination;
 using System;
 using System.Collections.Generic;
 using System.Linq;

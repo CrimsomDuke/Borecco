@@ -1,10 +1,10 @@
-﻿using Application.Utils.Pagination;
-using Domain.Models.Users;
+﻿using Domain.Models.Users;
 using Domain.Repositories.Users;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
+using Shared.Utils.Pagination;
 using System;
 using System.Collections.Generic;
 using System.Linq;

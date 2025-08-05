@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Application.Utils.Pagination
+namespace Shared.Utils.Pagination
 {
     public class PagedBasedResult<T> where T : class
     {

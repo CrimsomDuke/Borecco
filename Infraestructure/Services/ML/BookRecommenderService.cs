@@ -1,10 +1,13 @@
-﻿using Application.DTOs.BookRecommendation;
-using Application.DTOs.Books;
-using Domain.Models.Books;
+﻿using Domain.Models.Books;
 using Domain.Repositories.Books;
 using Domain.Services.ML;
+using Infraestructure.InfraDTOs.BookRecommendation;
+using Infraestructure.InfraDTOs.Books;
 using Microsoft.Extensions.Logging;
 using Microsoft.ML;
+using Microsoft.VisualBasic;
+using Shared.Utils.Constants;
+using Shared.Utils.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -37,12 +40,18 @@ namespace Infraestructure.Services.ML
             LoadModel();
 
         }
-        public async Task<BookRecommendationDTO> GetBookRecommendation(Guid bookId)
+        public async Task<List<(Guid, float)>> GetBookRecommendation(Guid bookId, int limit = 10, int sampleSize = 0)
         {
             if(_boreccoModel == null)
             {
                 _logger.LogError("Borecco model is not loaded. Attempting to load the model.");
                 throw new InvalidOperationException("Borecco model is not loaded. Please ensure the model is loaded before making predictions.");
+            }
+
+            if(sampleSize == 0)
+            {
+                int totalBooks = await _bookRepository.TotalAsync();
+                sampleSize = MathHelper.YamanesFormula(totalBooks, NumericConstants.DEFAULT_ERROR_MARGIN); // Default sample size based on 5% margin of error
             }
 
             Book? book = await _bookRepository.GetByIdAsync(bookId);
@@ -65,11 +74,35 @@ namespace Infraestructure.Services.ML
             {
                 BookClusterPredictionDTO prediction = _predictionEngine.Predict(bookFlattened);
 
+                var similarities = new List<(Guid bookId, float similarity)>();
 
-                //TODO: I SHALL FIRST IMPLEMENT THE LOGIC FOR ASSIGNING BOOKS TO CLUSTERS
-                return null;
+                List<Book> randomBooks = await _bookRepository.GetNByRandom(sampleSize);
+                randomBooks.RemoveAll(x => x.Id == bookId); //Remove if there it is the same book
 
-            }catch(Exception ex)
+                foreach (Book randomBook in randomBooks)
+                {
+                    BookFlattenedDTO randomBookFlattened = new BookFlattenedDTO
+                    {
+                        Title = randomBook.Title,
+                        Description = randomBook.Description ?? string.Empty,
+                        NumberOfPages = randomBook.NumberOfPages,
+                        AuthorsNames = string.Join(", ", randomBook.BookAuthors.Select(ba => ba.Author.Name)),
+                        CategoriesNames = string.Join(", ", randomBook.BookCategories.Select(bc => bc.Category.Name))
+                    };
+                    BookClusterPredictionDTO randomPrediction = _predictionEngine.Predict(randomBookFlattened);
+                    float similarity = MathHelper.CosineSimilarity(prediction.Features, randomPrediction.Features);
+                    similarities.Add((randomBook.Id, similarity));
+                }
+
+                var top5 = similarities
+                    .OrderByDescending(x => x.similarity)
+                    .Take(limit)
+                    .ToList();
+
+                return top5;
+
+            }
+            catch(Exception ex)
             {
                 _logger.LogError(ex, "Error while preparing book data for recommendation.");
                 throw new InvalidOperationException("Failed to prepare book data for recommendation.", ex);

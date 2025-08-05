@@ -27,6 +27,9 @@ using Infraestructure.Services.ML.ModelTrainers;
 using Domain.Services.ML;
 using Infraestructure.Services.ML.Utils;
 using Infraestructure.Services.ML;
+using Cortex.Mediator.DependencyInjection;
+using System.Reflection;
+using Application.Mediator.Books.Handlers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -102,22 +105,15 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+builder.Services.AddCortexMediator(
+    builder.Configuration,
+    //hanlders are in the Application project
+    new[] { typeof(GetBookRecommendationBasedOnBookHandler) },
+    options => options.AddDefaultBehaviors()
+);
+
 
 builder.Services.AddCors();
-
-
-//EXECUTIONS
-string modelPath = Path.Combine(builder.Configuration.GetSection("Models").Get<ModelsSettings>().Path, "BoreccoModel.zip");
-ModelTrainingExecution execution = new ModelTrainingExecution();
-using (var scope = builder.Services.BuildServiceProvider().CreateScope())
-{
-    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    var loggerTrainer = scope.ServiceProvider.GetRequiredService<ILogger<BoreccoModelTrainer>>();
-    if (!dbContext.Books.Any() || !File.Exists(modelPath))
-    {
-        await execution.Execute(modelPath, dbContext, loggerTrainer);
-    }
-}
 
 // Own Services
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -156,5 +152,18 @@ app.Use(async (context, next) =>
     var token = context.Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
     await next();
 });
+
+//EXECUTIONS
+string modelPath = Path.Combine(builder.Configuration.GetSection("Models").Get<ModelsSettings>().Path, "BoreccoModel.zip");
+ModelTrainingExecution execution = new ModelTrainingExecution();
+using (var scope = builder.Services.BuildServiceProvider().CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    var loggerTrainer = scope.ServiceProvider.GetRequiredService<ILogger<BoreccoModelTrainer>>();
+    if (!dbContext.Books.Any() || !File.Exists(modelPath))
+    {
+        await execution.Execute(modelPath, dbContext, loggerTrainer);
+    }
+}
 
 app.Run();

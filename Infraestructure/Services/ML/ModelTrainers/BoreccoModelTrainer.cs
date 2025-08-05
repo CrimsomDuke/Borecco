@@ -4,7 +4,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Domain.Models.Books;
-using Application.DTOs.Books;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -14,6 +13,7 @@ using Microsoft.ML.Trainers;
 using Domain.Configurations;
 using Domain.Models.Users;
 using System.Data;
+using Infraestructure.InfraDTOs.Books;
 
 namespace Infraestructure.Services.ML.ModelTrainers
 {
@@ -100,11 +100,11 @@ namespace Infraestructure.Services.ML.ModelTrainers
                 _logger.LogDebug("Schema: " + reader.GetSchemaTable().Columns.ToString());
                  results.Add(new BookFlattenedDTO
                 {
-                    Title = reader.GetString(1),
-                    Description = reader.GetString(2),
-                    NumberOfPages = (long)reader.GetInt64(3),
-                    AuthorsNames = reader.GetString(4),
-                    CategoriesNames = reader.GetString(5)
+                    Title = reader.GetString(0),
+                    Description = reader.GetString(1),
+                    NumberOfPages = (float)reader.GetInt64(2),
+                    AuthorsNames = reader.GetString(3),
+                    CategoriesNames = reader.GetString(4)
                 }); ;
             }
 

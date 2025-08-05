@@ -9,5 +9,7 @@ namespace Domain.Repositories.Books
 {
     public interface IBookRepository : IRepository<Book>
     {
+        Task<List<Book>> GetNByRandom(int n);
+        Task<int> TotalAsync();
     }
 }

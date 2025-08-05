@@ -1,9 +1,9 @@
-﻿using Application.Utils.Pagination;
-using Domain.Models.Books;
+﻿using Domain.Models.Books;
 using Domain.Repositories.Books;
 using Domain.UnitOfWork;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Shared.Utils.Pagination;
 
 namespace Borecco.Controllers.Books
 {
