@@ -3,7 +3,8 @@ using Domain.Repositories.Books;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Shared.Utils.Pagination;
+using Shared.Filtering.Books;
+using Shared.Pagination;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -94,6 +95,38 @@ namespace Infraestructure.Repositories.Books
                 .ToListAsync();
 
             return books;
+        }
+
+        public async Task<List<Book>> GetNByRandomWithPreferences(int n, BookRecommendationPreferences preferences)
+        {
+            IQueryable<Book> booksQueryable = _dbContext.Books
+                 .Where(b => b.BookAuthors.Any(a => preferences.AuthorsGuids.Contains(a.AuthorId))
+                    || b.BookCategories.Any(c => preferences.CategoriesIds.Contains(c.CategoryId)))
+                 .OrderBy(b => Guid.NewGuid())
+                 .Take(n);
+
+            int totalWithPreferences = await booksQueryable.CountAsync();
+            if (totalWithPreferences < n)
+            {
+                //Add books without preferences
+                IQueryable<Book> additionalQueryable = _dbContext.Books
+                    .Where(b => !booksQueryable.Contains(b))
+                    .OrderBy(b => Guid.NewGuid())
+                    .Take(n - totalWithPreferences);
+
+                booksQueryable.Union(additionalQueryable);
+            }
+
+            List<Book> result = await booksQueryable
+                .Include(b => b.BookAuthors)
+                    .ThenInclude(a => a.Author)
+                .Include(b => b.BookCategories)
+                    .ThenInclude(c => c.Category)
+                .Take(n)
+                .ToListAsync();
+
+            return result;
+                 
         }
 
         public async Task<Book> InsertUpdateAsync(Book entity)

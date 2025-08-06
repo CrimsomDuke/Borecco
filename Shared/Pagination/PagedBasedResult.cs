@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Shared.Utils.Pagination
+namespace Shared.Pagination
 {
     public class PagedBasedResult<T> where T : class
     {
@@ -28,7 +28,7 @@ namespace Shared.Utils.Pagination
             PageNumber = pageNumber;
             PageSize = pageSize;
             TotalCount = totalCount;
-            this.Items = items;
+            Items = items;
         }
     }
 }

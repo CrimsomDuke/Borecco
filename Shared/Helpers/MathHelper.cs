@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Shared.Utils.Helpers
+namespace Shared.Helpers
 {
     public class MathHelper
     {
@@ -12,7 +12,7 @@ namespace Shared.Utils.Helpers
         //Yamane's Formula help for calculating a good sample size based on the population size and margin of error
         public static int YamanesFormula(int n, float e)
         {
-            return (int)(n / (1 + (n * Math.Pow(e, 2))));
+            return (int)(n / (1 + n * Math.Pow(e, 2)));
         }
 
         //Cosine Similarity calculation between two vectors

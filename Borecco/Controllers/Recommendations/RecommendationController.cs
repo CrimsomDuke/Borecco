@@ -3,6 +3,7 @@ using Application.Mediator.Books.Commands;
 using Cortex.Mediator;
 using Domain.Services.ML;
 using Microsoft.AspNetCore.Mvc;
+using Shared.Filtering.Books;
 
 namespace Borecco.Controllers.Recommendations
 {
@@ -19,11 +20,6 @@ namespace Borecco.Controllers.Recommendations
             _mediator = mediator;
         }
 
-        public IActionResult Index()
-        {
-            return View();
-        }
-
         [HttpGet("api/[controller]/[action]/{id}")]
         public async Task<IActionResult> GetBookRecommendation(Guid id)
         {
@@ -37,6 +33,20 @@ namespace Borecco.Controllers.Recommendations
             {
                 _logger.LogError(ex, "Error getting book recommendation for book ID {BookId}", id);
                 return StatusCode(500, "Internal server error");
+            }
+        }
+
+        [HttpPost("api/[controller]/[action]/{id}")]
+        public async Task<IActionResult> GetCompleteBookRecommendation(Guid id, [FromBody] BookRecommendationPreferences preferences)
+        {
+            try
+            {
+
+                return Ok(null);
+            }catch(Exception ex)
+            {
+                _logger.LogError(ex, "Error while generating recommendation");
+                return StatusCode(500, "Error while generating recommendation");
             }
         }
     }

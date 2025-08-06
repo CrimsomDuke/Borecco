@@ -3,7 +3,7 @@ using Domain.Repositories.Books;
 using Domain.UnitOfWork;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Shared.Utils.Pagination;
+using Shared.Pagination;
 
 namespace Borecco.Controllers.Books
 {

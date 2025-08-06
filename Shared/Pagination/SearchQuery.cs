@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Shared.Utils.Pagination
+namespace Shared.Pagination
 {
     public class SearchQuery
     {

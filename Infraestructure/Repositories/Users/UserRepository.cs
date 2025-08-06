@@ -4,7 +4,7 @@ using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
-using Shared.Utils.Pagination;
+using Shared.Pagination;
 using System;
 using System.Collections.Generic;
 using System.Linq;

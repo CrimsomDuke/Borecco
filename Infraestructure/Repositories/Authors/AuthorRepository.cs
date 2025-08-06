@@ -2,7 +2,7 @@
 using Domain.Repositories.Authors;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
-using Shared.Utils.Pagination;
+using Shared.Pagination;
 
 namespace Infraestructure.Repositories.Authors
 {
