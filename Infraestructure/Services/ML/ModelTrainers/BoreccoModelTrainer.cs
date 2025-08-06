@@ -54,21 +54,16 @@ namespace Infraestructure.Services.ML.ModelTrainers
                 var categoryEncoder = _mlContext.Transforms.Text
                     .FeaturizeText("CategoriesNamesFeaturized", nameof(BookFlattenedDTO.CategoriesNames));
 
-                var numPagesScaler = _mlContext.Transforms
-                    .NormalizeMeanVariance("NumberOfPagesNormalized", nameof(BookFlattenedDTO.NumberOfPages));
-
                 // Define the pipeline
                 var pipeline = descriptionFeaturizer
                     .Append(titleFeaturizer)
                     .Append(authorEncoder)
                     .Append(categoryEncoder)
-                    .Append(numPagesScaler)
                     .Append(_mlContext.Transforms.Concatenate("Features",
                         "DescriptionFeaturized",
                         "TitleFeaturized",
                         "AuthorsNamesFeaturized",
-                        "CategoriesNamesFeaturized",
-                        "NumberOfPagesNormalized"));
+                        "CategoriesNamesFeaturized"));
 
                 //train
                 ITransformer model = pipeline.Fit(trainingData);
