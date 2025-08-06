@@ -1,5 +1,6 @@
 ﻿using Application.DTOs.BookRecommendation;
 using Cortex.Mediator.Queries;
+using Shared.Filtering.Books;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,6 +11,15 @@ namespace Application.Mediator.Books.Queries
 {
     public class GetBookRecommendationWithPreferencesQuery : IQuery<List<BookRecommendationDTO>>
     {
-        public 
+        public Guid BookId { get; set; }
+        public BookRecommendationPreferences Preferences { get; set; }
+        public int Limit { get; set; } = 10;
+        public int SampleSize { get; set; } = 0;
+
+        public GetBookRecommendationWithPreferencesQuery(Guid bookId, BookRecommendationPreferences preferences)
+        {
+            BookId = bookId;
+            Preferences = preferences;
+        }
     }
 }
