@@ -1,4 +1,5 @@
 ﻿using Domain.Models.Users;
+using Shared.Enums;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -20,11 +21,15 @@ namespace Domain.Models.Recommendations
         [Required]
         public DateTime RequestDate { get; set; } = DateTime.UtcNow;
 
+        [Required]
+        public RecommendationType Type { get; set; }
+
         public RecommendationRequest()
         {
             Id = Guid.Empty;
             UserId = Guid.Empty;
             RequestDate = DateTime.MinValue;
+            Type = RecommendationType.Basic;
         }
     }
 }

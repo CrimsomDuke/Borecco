@@ -165,12 +165,12 @@ namespace Infraestructure.Services.ML
                     similarities.Add((randomBook.Id, similarity));
                 }
 
-                var top5 = similarities
+                var topRecommendations = similarities
                     .OrderByDescending(x => x.similarity)
                     .Take(limit)
                     .ToList();
 
-                return top5;
+                return topRecommendations;
 
             }
             catch (Exception ex)

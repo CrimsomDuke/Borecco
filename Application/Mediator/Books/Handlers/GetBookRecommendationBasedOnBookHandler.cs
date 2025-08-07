@@ -2,10 +2,14 @@
 using Application.Mediator.Books.Commands;
 using Cortex.Mediator.Commands;
 using Cortex.Mediator.Queries;
+using Domain.Models.Recommendations;
 using Domain.Repositories.Books;
+using Domain.Repositories.Recommendations;
 using Domain.Services.ML;
+using Domain.UnitOfWork;
 using Microsoft.Extensions.Logging;
 using Shared.Constants;
+using Shared.Enums;
 using Shared.Helpers;
 using System;
 using System.Collections.Generic;
@@ -21,20 +25,32 @@ namespace Application.Mediator.Books.Handlers
         private readonly ILogger<GetBookRecommendationBasedOnBookHandler> _logger;
         private readonly IBookRepository _bookRepository;
         private readonly IBookRecommenderService _bookRecommenderService;
+        private readonly IRecommendationRequestRepository _recoRepository;
+        private readonly IUnitOfWork _unitOfWork;
 
         public GetBookRecommendationBasedOnBookHandler(ILogger<GetBookRecommendationBasedOnBookHandler> logger,
             IBookRepository bookRepository,
-            IBookRecommenderService bookRecommenderService)
+            IBookRecommenderService bookRecommenderService,
+            IRecommendationRequestRepository recoRepository,
+            IUnitOfWork unitOfWork)
         {
             _logger = logger;
             _bookRepository = bookRepository;
             _bookRecommenderService = bookRecommenderService;
+            _recoRepository = recoRepository;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<List<BookRecommendationDTO>> Handle(GetBookRecommendationsBasedOnBookQuery command, CancellationToken cancellationToken)
         {
             try
             {
+                bool isUserAbleToRequest = await IsUserValidForRecommendation(command.UserId, command.Type);
+                if (!isUserAbleToRequest)
+                {
+                    throw new ArgumentException("You have recently requested recommendations. Please wait before making another request.");
+                }
+
                 int totalBooks = await _bookRepository.TotalAsync();
                 if (command.SampleSize == 0)
                 {
@@ -67,13 +83,40 @@ namespace Application.Mediator.Books.Handlers
                     }
                 }
 
+                //Register recommendation request
+                await _recoRepository.CreateAsync(new RecommendationRequest
+                {
+                    UserId = command.UserId,
+                    RequestDate = DateTime.UtcNow,
+                    Type = command.Type
+                });
+
+                await _unitOfWork.Commit();
+
                 return bookRecommendations;
             }
             catch(Exception ex)
             {
+                if(ex is ArgumentException || ex is KeyNotFoundException)
+                {
+                    _logger.LogWarning(ex, "Invalid request for book recommendations for book ID {BookId}", command.BookId);
+                    throw;
+                }
                 _logger.LogError(ex, "An error occurred while fetching book recommendations.");
                 throw;
             }
+        }
+
+        private async Task<bool> IsUserValidForRecommendation(Guid userId, RecommendationType type)
+        {
+            RecommendationRequest? lastRequest = await _recoRepository.GetLastByUserAndType(userId, type);
+            if(lastRequest == null)
+            {
+                return true;
+            }
+
+            TimeSpan timeSinceLastRequest = DateTime.UtcNow - lastRequest.RequestDate;
+            return timeSinceLastRequest.TotalMinutes > GlobalHelper.GetCorrespondentTimeLapse(type);
         }
     }
 }

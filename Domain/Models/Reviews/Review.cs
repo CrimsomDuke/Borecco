@@ -30,6 +30,8 @@ namespace Domain.Models.Reviews
         public Guid UserId { get; set; }
         public User User { get; set; }
 
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         public Review()
         {
             Id = Guid.Empty;
@@ -39,6 +41,7 @@ namespace Domain.Models.Reviews
             UserId = Guid.Empty;
             Book = new Book();
             User = new User();
+            CreatedAt = DateTime.UtcNow;
         }
     }
 }

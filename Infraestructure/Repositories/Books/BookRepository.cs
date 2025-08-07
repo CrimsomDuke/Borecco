@@ -60,7 +60,7 @@ namespace Infraestructure.Repositories.Books
 
                 queryable = queryable.Where(b => b.Title.Contains(searchTerm) ||
                     b.BookAuthors.Any(a => a.Author.Name.Contains(searchTerm)) 
-                    //|| b.Categories.Any(c => c.Name.Contains(searchTerm))
+                    || b.BookCategories.Any(c => c.Category.Name.Contains(searchTerm))
                     );
 
                 int total = await queryable.CountAsync();
@@ -99,30 +99,40 @@ namespace Infraestructure.Repositories.Books
 
         public async Task<List<Book>> GetNByRandomWithPreferences(int n, BookRecommendationPreferences preferences)
         {
-            IQueryable<Book> booksQueryable = _dbContext.Books
+            IQueryable<Guid> booksIdsQueryable = _dbContext.Books
                  .Where(b => b.BookAuthors.Any(a => preferences.AuthorsGuids.Contains(a.AuthorId))
                     || b.BookCategories.Any(c => preferences.CategoriesIds.Contains(c.CategoryId)))
                  .OrderBy(b => Guid.NewGuid())
-                 .Take(n);
+                 .Take(n)
+                 .Select(b => b.Id);
 
-            int totalWithPreferences = await booksQueryable.CountAsync();
+            //Get the IDs first to avoid multiple queries
+            List<Guid> bookIds = await booksIdsQueryable
+                .Take(n)
+                .ToListAsync();
+
+            int totalWithPreferences = await booksIdsQueryable.CountAsync();
             if (totalWithPreferences < n)
             {
-                //Add books without preferences
-                IQueryable<Book> additionalQueryable = _dbContext.Books
-                    .Where(b => !booksQueryable.Contains(b))
-                    .OrderBy(b => Guid.NewGuid())
-                    .Take(n - totalWithPreferences);
+                var remaining = n - totalWithPreferences;
 
-                booksQueryable.Union(additionalQueryable);
+                //Add books without preferences
+                IQueryable<Guid> additionalIdsQueryable = _dbContext.Books
+                    .Select(b => b.Id)
+                    .Where(b => !booksIdsQueryable.Contains(b))
+                    .OrderBy(b => Guid.NewGuid())
+                    .Take(remaining);
+
+                var additionalIds = await additionalIdsQueryable.ToListAsync();
+                bookIds = bookIds.Union(additionalIds).ToList();
             }
 
-            List<Book> result = await booksQueryable
+            List<Book> result = await _dbContext.Books
+                .Where(b => bookIds.Contains(b.Id))
                 .Include(b => b.BookAuthors)
-                    .ThenInclude(a => a.Author)
+                    .ThenInclude(ba => ba.Author)
                 .Include(b => b.BookCategories)
                     .ThenInclude(c => c.Category)
-                .Take(n)
                 .ToListAsync();
 
             return result;

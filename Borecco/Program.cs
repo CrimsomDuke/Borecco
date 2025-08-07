@@ -30,6 +30,10 @@ using Infraestructure.Services.ML;
 using Cortex.Mediator.DependencyInjection;
 using System.Reflection;
 using Application.Mediator.Books.Handlers;
+using Domain.Repositories.Recommendations;
+using Infraestructure.Repositories.Recommendations;
+using Domain.Repositories.Reviews;
+using Infraestructure.Repositories.Reviews;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -126,6 +130,8 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IBookRepository, BookRepository>();
 builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IRecommendationRequestRepository, RecommendationRequestRepository>();
+builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 
 var app = builder.Build();
 

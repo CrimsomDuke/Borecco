@@ -2,14 +2,21 @@
 using Application.Mediator.Books.Queries;
 using Cortex.Mediator.Queries;
 using Domain.Models.Books;
+using Domain.Models.Recommendations;
 using Domain.Repositories.Books;
+using Domain.Repositories.Recommendations;
 using Domain.Services.ML;
+using Domain.UnitOfWork;
 using Microsoft.Extensions.Logging;
+using Shared.Constants;
+using Shared.Enums;
+using Shared.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace Application.Mediator.Books.Handlers
 {
@@ -20,20 +27,42 @@ namespace Application.Mediator.Books.Handlers
         private readonly IBookRecommenderService _bookRecommenderService;
         private readonly ILogger<GetBookRecommendationWithPreferencesHandler> _logger;
         private readonly IBookRepository _bookRepository;
+        private readonly IRecommendationRequestRepository _recoRepository;
+        private readonly IUnitOfWork _unitOfWork;
 
         public GetBookRecommendationWithPreferencesHandler(IBookRecommenderService bookRecommenderService,
             ILogger<GetBookRecommendationWithPreferencesHandler> logger,
-            IBookRepository bookRepository)
+            IBookRepository bookRepository,
+            IRecommendationRequestRepository recoRepository,
+            IUnitOfWork unitOfWork)
         {
             _bookRecommenderService = bookRecommenderService;
             _logger = logger;
             _bookRepository = bookRepository;
+            _recoRepository = recoRepository;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<List<BookRecommendationDTO>> Handle(GetBookRecommendationWithPreferencesQuery query, CancellationToken cancellationToken)
         {
             try
             {
+
+                var (isUserAbleToRequest, remaining) = await IsUserValidForRecommendation(query.UserId, query.Type);
+                if (!isUserAbleToRequest)
+                {
+                    throw new ArgumentException($"You have recently requested recommendations. Please wait {remaining} minutes before making another request.");
+                }
+
+                if (query.SampleSize == 0)
+                {
+                    int totalBooks = await _bookRepository.TotalAsync();
+                    if (query.SampleSize == 0)
+                    {
+                        query.SampleSize = MathHelper.YamanesFormula(totalBooks, NumericConstants.DEFAULT_ERROR_MARGIN);
+                    }
+                }
+
                 bool bookExists = await _bookRepository.GetByIdAsync(query.BookId) != null;
                 if (!bookExists)
                 {
@@ -64,6 +93,16 @@ namespace Application.Mediator.Books.Handlers
                     }
                 }
 
+                //Register recommendation request
+                await _recoRepository.CreateAsync(new RecommendationRequest
+                {
+                    UserId = query.UserId,
+                    RequestDate = DateTime.UtcNow,
+                    Type = query.Type
+                });
+
+                await _unitOfWork.Commit();
+
                 return recommendations;
             }
             catch(Exception ex)
@@ -71,6 +110,19 @@ namespace Application.Mediator.Books.Handlers
                 _logger.LogError(ex, "Error while generating book recommendation with preferences for book ID {BookId}", query.BookId);
                 throw;
             }
+        }
+
+        private async Task<(bool, int)> IsUserValidForRecommendation(Guid userId, RecommendationType type)
+        {
+            RecommendationRequest? lastRequest = await _recoRepository.GetLastByUserAndType(userId, type);
+            if (lastRequest == null)
+            {
+                return (true, 0);
+            }
+
+            TimeSpan timeSinceLastRequest = DateTime.UtcNow - lastRequest.RequestDate;
+            int remainingMinutes = (int)(GlobalHelper.GetCorrespondentTimeLapse(type) - timeSinceLastRequest.TotalMinutes);
+            return (timeSinceLastRequest.TotalMinutes > GlobalHelper.GetCorrespondentTimeLapse(type), remainingMinutes);
         }
     }
 }
