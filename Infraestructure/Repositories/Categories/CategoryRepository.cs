@@ -1,7 +1,10 @@
-﻿using Domain.Models.Categories;
+﻿using Domain.Models.Authors;
+using Domain.Models.Books;
+using Domain.Models.Categories;
 using Domain.Repositories.Categories;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.ML;
 using Shared.Pagination;
 using System;
 using System.Collections.Generic;
@@ -39,9 +42,35 @@ namespace Infraestructure.Repositories.Categories
             return theCategory;
         }
 
-        public Task<PagedBasedResult<Category>> GetBySearch(SearchQuery searchQuery)
+        public async Task<PagedBasedResult<Category>> GetBySearch(SearchQuery searchQuery)
         {
-            throw new NotImplementedException();
+            PagedBasedResult<Category> result = new PagedBasedResult<Category>();
+
+            try
+            {
+                var searchTerm = searchQuery.Search + "";
+                IQueryable<Category> queryable = _dbContext.Categories;
+
+                queryable = queryable.Where(b => b.Name.Contains(searchTerm));
+
+                int total = await queryable.CountAsync();
+
+                queryable = queryable.Skip(searchQuery.PageNumber * searchQuery.PageSize)
+                    .Take(searchQuery.PageSize);
+
+                result.TotalCount = total;
+                result.PageSize = searchQuery.PageSize;
+                result.PageNumber = searchQuery.PageNumber;
+                result.Items = await queryable.ToListAsync();
+                result.IsSuccess = true;
+            }
+            catch (Exception ex)
+            {
+                result.IsSuccess = false;
+                result.ErrorMessage = ex.Message;
+            }
+
+            return result;
         }
 
         public async Task<Category> InsertUpdateAsync(Category entity)

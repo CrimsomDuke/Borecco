@@ -33,7 +33,7 @@
     
     <!-- Own -->
     <ProjectReference Include="../Infraestructure/Infraestructure.csproj" />
-    <ProjectReference Include="../Shared/Shared.csproj"/>
+    <ProjectReference Include="../Shared/Shared.csproj" />
     <ProjectReference Include="../Application/Application.csproj" />
   </ItemGroup>
 

@@ -18,17 +18,7 @@ namespace Borecco.Controllers.Home
         [Route("api/")]
         public IActionResult Index()
         {
-            _logger.LogInformation("Hallo");
-            return Json(new { message = "Hello World", userId = "" });
-        }
-
-        [HttpGet("api/[action]")]
-        [Authorize]
-        public IActionResult TestToken()
-        {
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value.ToString();
-
-            return Ok(new { userId = userId });
+            return Json(new { message = "Welcome to BoreccoAPI" });
         }
     }
 }

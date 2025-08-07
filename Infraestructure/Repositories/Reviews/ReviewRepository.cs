@@ -34,6 +34,46 @@ namespace Infraestructure.Repositories.Reviews
             throw new NotImplementedException();
         }
 
+        public async Task<decimal> GetAverageRatingByBook(Guid bookId)
+        {
+            decimal averageRating = await _context.Reviews
+                .Where(r => r.BookId == bookId)
+                .AverageAsync(r => r.Rating);
+
+            return averageRating;
+        }
+
+        public async Task<(Guid, decimal)> GetBookOfTheMonthBasedOnReviewAverage()
+        {
+            // This method calculates the book of the month based on the average rating of reviews.
+            var bookOfTheMonth = await _context.Reviews
+                .GroupBy(r => r.BookId)
+                .Select(g => new
+                {
+                    BookId = g.Key,
+                    AverageRating = g.Average(r => r.Rating)
+                })
+                .OrderByDescending(x => x.AverageRating)
+                .FirstOrDefaultAsync();
+
+            if (bookOfTheMonth == null)
+            {
+                return (Guid.Empty, 0);
+            }
+
+            return (bookOfTheMonth.BookId, bookOfTheMonth.AverageRating);
+        }
+
+        public async Task<Review?> GetByBookAndUserAsync(Guid bookId, Guid userId)
+        {
+            Review? review = await _context.Reviews
+                .Include(r => r.Book)
+                .Include(r => r.User)
+                .FirstOrDefaultAsync(r => r.BookId == bookId && r.UserId == userId);
+
+            return review;
+        }
+
         public async Task<PagedBasedResult<Review>> GetByBookId(Guid bookId, SearchQuery searchQuery)
         {
             PagedBasedResult<Review> result = new PagedBasedResult<Review>();
@@ -42,7 +82,8 @@ namespace Infraestructure.Repositories.Reviews
             {
                 IQueryable<Review> queryable = _context.Reviews
                     .Include(b => b.Book)
-                    .Include(b => b.User);
+                    .Include(b => b.User)
+                    .Where(b => b.BookId == bookId);
 
 
                 int total = await queryable.CountAsync();

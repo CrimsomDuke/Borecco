@@ -1,4 +1,5 @@
 ﻿using Domain.Models.Authors;
+using Domain.Models.Books;
 using Domain.Repositories.Authors;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -31,13 +32,41 @@ namespace Infraestructure.Repositories.Authors
 
         public async Task<Author?> GetByIdAsync(Guid id)
         {
-            Author? author = await _context.Authors.FindAsync(id);
+            Author? author = await _context.Authors
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Id == id);
             return author;
         }
 
-        public Task<PagedBasedResult<Author>> GetBySearch(SearchQuery searchQuery)
+        public async Task<PagedBasedResult<Author>> GetBySearch(SearchQuery searchQuery)
         {
-            throw new NotImplementedException("This method is not implemented yet.");
+            PagedBasedResult<Author> result = new PagedBasedResult<Author>();
+
+            try
+            {
+                var searchTerm = searchQuery.Search + "";
+                IQueryable<Author> queryable = _context.Authors;
+
+                queryable = queryable.Where(b => b.Name.Contains(searchTerm));
+
+                int total = await queryable.CountAsync();
+
+                queryable = queryable.Skip(searchQuery.PageNumber * searchQuery.PageSize)
+                    .Take(searchQuery.PageSize);
+
+                result.TotalCount = total;
+                result.PageSize = searchQuery.PageSize;
+                result.PageNumber = searchQuery.PageNumber;
+                result.Items = await queryable.ToListAsync();
+                result.IsSuccess = true;
+            }
+            catch (Exception ex)
+            {
+                result.IsSuccess = false;
+                result.ErrorMessage = ex.Message;
+            }
+
+            return result;
         }
 
         public async Task<Author> InsertUpdateAsync(Author entity)

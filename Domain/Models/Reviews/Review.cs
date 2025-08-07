@@ -24,11 +24,11 @@ namespace Domain.Models.Reviews
 
         [Required]
         public Guid BookId { get; set; }
-        public Book Book { get; set; }
+        public Book? Book { get; set; }
 
         [Required]
         public Guid UserId { get; set; }
-        public User User { get; set; }
+        public User? User { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
@@ -39,8 +39,6 @@ namespace Domain.Models.Reviews
             Rating = 0.0m;
             BookId = Guid.Empty;
             UserId = Guid.Empty;
-            Book = new Book();
-            User = new User();
             CreatedAt = DateTime.UtcNow;
         }
     }

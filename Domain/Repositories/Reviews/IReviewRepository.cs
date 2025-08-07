@@ -12,5 +12,8 @@ namespace Domain.Repositories.Reviews
     {
         Task<PagedBasedResult<Review>> GetByBookId(Guid bookId, SearchQuery searchQuery);
         Task<PagedBasedResult<Review>> GetRecentByUserId(Guid userId);
+        Task<Review?> GetByBookAndUserAsync(Guid bookId, Guid userId);
+        Task<(Guid, decimal)> GetBookOfTheMonthBasedOnReviewAverage();
+        Task<decimal> GetAverageRatingByBook(Guid bookId);
     }
 }

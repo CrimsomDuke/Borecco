@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace Borecco.Controllers.Auth
 {
@@ -104,6 +105,21 @@ namespace Borecco.Controllers.Auth
                 _logger.LogError(ex, "Error while trying to log in");
                 return StatusCode(500, new { message = "Internal Server Error" });
             }
+        }
+
+        [HttpGet]
+        [Route("api/[controller]/[action]")]
+        [Authorize]
+        public async Task<IActionResult> Me()
+        {
+            string idString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value.ToString() + "";
+            Guid userId = Guid.Parse(idString);
+            if (userId == Guid.Empty)
+            {
+                return BadRequest("User ID is missing or invalid.");
+            }
+
+            return Json(new { Id = userId });
         }
 
     }

@@ -1,4 +1,7 @@
-﻿using Domain.Models.Books;
+﻿using Application.DTOs.Books;
+using Application.Mediator.Books.Queries;
+using Cortex.Mediator;
+using Domain.Models.Books;
 using Domain.Repositories.Books;
 using Domain.UnitOfWork;
 using Microsoft.AspNetCore.Authorization;
@@ -12,17 +15,21 @@ namespace Borecco.Controllers.Books
 
         private readonly ILogger<BookController> _logger;
         private readonly IBookRepository _bookRepository;
+        private readonly IMediator _mediator;
         private readonly IUnitOfWork _unitOfWork;
 
-        public BookController(ILogger<BookController> logger, IBookRepository bookRepository, IUnitOfWork unitOfWork)
+        public BookController(ILogger<BookController> logger, IBookRepository bookRepository,
+            IUnitOfWork unitOfWork,
+            IMediator mediator)
         {
             _logger = logger;
             _bookRepository = bookRepository;
             _unitOfWork = unitOfWork;
+            _mediator = mediator;
         }
 
         [HttpPost("api/[controller]/[action]")]
-        //[Authorize]
+        [Authorize]
         public async Task<IActionResult> Search([FromBody] SearchQuery searchQuery)
         {
             try
@@ -31,15 +38,16 @@ namespace Borecco.Controllers.Books
                 searchQuery.PageSize = searchQuery.PageSize <= 100 ? searchQuery.PageSize : 100;
 
                 PagedBasedResult<Book> result = await _bookRepository.GetBySearch(searchQuery);
-                if (!result.IsSuccess){
+                if (!result.IsSuccess)
+                {
                     return BadRequest(new { error = result.ErrorMessage });
                 }
 
                 return Json(result);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                if(ex is ArgumentException)
+                if (ex is ArgumentException)
                 {
                     return BadRequest("Invalid argument provided while fetching books.");
                 }
@@ -54,18 +62,62 @@ namespace Borecco.Controllers.Books
             try
             {
                 Book? theBook = await _bookRepository.GetByIdAsync(id);
-                if(theBook == null)
+                if (theBook == null)
                 {
                     return NotFound("Book not found");
                 }
 
                 return Json(theBook);
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 _logger.LogInformation(ex, "Error while fetching book by Id");
                 return StatusCode(500, "Internal Server Error");
             }
         }
 
+        [HttpGet("api/[controller]/[action]")]
+        [Authorize]
+        public async Task<IActionResult> GetBookOfTheMonth()
+        {
+            try
+            {
+                GetBookOfTheMonthQuery query = new GetBookOfTheMonthQuery();
+                BookOfTheMonthDTO data = await _mediator.SendQueryAsync<GetBookOfTheMonthQuery, BookOfTheMonthDTO>(query);
+                return Json(data);
+            }
+            catch (Exception ex)
+            {
+                if (ex is ArgumentException)
+                {
+                    return BadRequest(ex.Message);
+                }
+                _logger.LogError(ex, "An error occurred while fetching random books.");
+                return StatusCode(500, "Internal server error while fetching random books.");
+            }
+
+        }
+
+        [HttpGet("api/[controller]/[action]/{id}")]
+        [Authorize]
+        public async Task<IActionResult> GetAverageRating(Guid id)
+        {
+            try
+            {
+                GetAverageRatingFromBookQuery query = new GetAverageRatingFromBookQuery(id);
+                decimal averageRating = await _mediator.SendQueryAsync<GetAverageRatingFromBookQuery, decimal>(query);
+                return Json(new { averageRating = averageRating });
+            }
+            catch (Exception ex)
+            {
+                if (ex is ArgumentException)
+                {
+                    return BadRequest(ex.Message);
+                }
+                _logger.LogError(ex, "An error occurred while fetching average rating for book {BookId}", id);
+                return StatusCode(500, "Internal server error while fetching average rating.");
+            }
+
+        }
     }
 }
