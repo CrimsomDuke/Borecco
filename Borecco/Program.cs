@@ -117,7 +117,15 @@ builder.Services.AddCortexMediator(
 );
 
 
-builder.Services.AddCors();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+            .AllowAnyMethod()
+            .AllowAnyHeader();
+    });
+});
 
 // Own Services
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -134,6 +142,8 @@ builder.Services.AddScoped<IRecommendationRequestRepository, RecommendationReque
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 
 var app = builder.Build();
+
+app.UseCors("AllowAll");
 
 if (app.Environment.IsDevelopment())
 {
