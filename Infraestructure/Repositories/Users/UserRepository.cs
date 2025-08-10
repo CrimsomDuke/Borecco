@@ -39,6 +39,13 @@ namespace Infraestructure.Repositories.Users
                     throw new ArgumentNullException("User creation data cannot be null");
                 }
 
+                bool exists = await _applicationDbContext.Users.AnyAsync(u => u.Username == username || u.Email == email);
+
+                if (exists)
+                {
+                    throw new ArgumentException("Username or Email already exists");
+                }
+
                 var user = new User
                 {
                     Id = Guid.NewGuid(),
