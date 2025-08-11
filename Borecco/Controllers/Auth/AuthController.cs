@@ -1,6 +1,7 @@
 ﻿using Application.DTOs.User;
 using Borecco.Profiling.Users;
 using Domain.Models;
+using Domain.Models.Users;
 using Domain.Repositories.Users;
 using Domain.Services.Auth;
 using Domain.UnitOfWork;
@@ -119,7 +120,22 @@ namespace Borecco.Controllers.Auth
                 return BadRequest("User ID is missing or invalid.");
             }
 
-            return Json(new { Id = userId });
+            User? user = await _userRepository.GetByIdAsync(userId);
+            if(user == null)
+            {
+                return BadRequest("User not found");
+            }
+
+            UserDTO dto = new UserDTO
+            {
+                Id = user.Id,
+                Username = user.Username,
+                Email = user.Email,
+                BirthDate = (DateTime)(user.BirthDate != null ? user.BirthDate : DateTime.MinValue),
+                IsAdmin = user.IsAdmin
+            };
+
+            return Json(dto);
         }
 
     }
