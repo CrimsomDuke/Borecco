@@ -37,11 +37,10 @@ namespace Borecco.Controllers.Books
 
                 searchQuery.PageSize = searchQuery.PageSize <= 100 ? searchQuery.PageSize : 100;
 
-                PagedBasedResult<Book> result = await _bookRepository.GetBySearch(searchQuery);
-                if (!result.IsSuccess)
-                {
-                    return BadRequest(new { error = result.ErrorMessage });
-                }
+                GetBooksForSearchQuery query = new GetBooksForSearchQuery(searchQuery);
+
+                PagedBasedResult<BookDTO> result = 
+                    await _mediator.SendQueryAsync<GetBooksForSearchQuery, PagedBasedResult<BookDTO>>(query);
 
                 return Json(result);
             }

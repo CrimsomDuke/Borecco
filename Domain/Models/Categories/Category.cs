@@ -17,6 +17,7 @@ namespace Domain.Models.Categories
         [MaxLength(150)]
         public string Name { get; set; }
 
+        [Newtonsoft.Json.JsonIgnore]
         public List<BookCategory> BookCategories { get; set; } = new List<BookCategory>();
 
         public Category()

@@ -56,7 +56,9 @@ namespace Infraestructure.Repositories.Books
                 var searchTerm = searchQuery.Search + "";
                 IQueryable<Book> queryable = _dbContext.Books
                     .Include(b => b.BookAuthors)
-                        .ThenInclude(ba => ba.Author);
+                        .ThenInclude(ba => ba.Author)
+                    .Include(b => b.BookCategories)
+                        .ThenInclude(bc => bc.Category);
 
                 queryable = queryable.Where(b => b.Title.Contains(searchTerm) ||
                     b.BookAuthors.Any(a => a.Author.Name.Contains(searchTerm)) 

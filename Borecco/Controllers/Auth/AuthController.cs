@@ -1,5 +1,5 @@
 ﻿using Application.DTOs.User;
-using Borecco.Profiling.Users;
+using Application.Profiling.Users;
 using Domain.Models;
 using Domain.Models.Users;
 using Domain.Repositories.Users;

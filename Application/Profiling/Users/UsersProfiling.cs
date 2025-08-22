@@ -1,6 +1,6 @@
 ﻿using Application.DTOs.User;
 
-namespace Borecco.Profiling.Users
+namespace Application.Profiling.Users
 {
     public class UsersProfiling
     {
