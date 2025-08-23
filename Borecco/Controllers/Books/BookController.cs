@@ -55,6 +55,31 @@ namespace Borecco.Controllers.Books
             }
         }
 
+        [HttpGet("api/[controller]/[action]/{count}")]
+        [Authorize]
+        public async Task<IActionResult> GetRandomBooks(int count)
+        {
+            try
+            {
+                if (count <= 0 || count > 20)
+                {
+                    return BadRequest("Count must be between 1 and 20.");
+                }
+                GetRandomBooksQuery query = new GetRandomBooksQuery(count);
+                List<BookDTO> books = await _mediator.SendQueryAsync<GetRandomBooksQuery, List<BookDTO>>(query);
+                return Json(books);
+            }
+            catch (Exception ex)
+            {
+                if (ex is ArgumentException)
+                {
+                    return BadRequest(ex.Message);
+                }
+                _logger.LogError(ex, "An error occurred while fetching random books.");
+                return StatusCode(500, "Internal server error while fetching random books.");
+            }
+        }
+
         [HttpGet("api/[controller]/{id}")]
         public async Task<IActionResult> GetBookById(Guid id)
         {
