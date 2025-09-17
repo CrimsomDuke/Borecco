@@ -87,16 +87,23 @@ namespace Infraestructure.Repositories.Books
 
         public async Task<List<Book>> GetNByRandom(int n)
         {
-            List<Book> books = await _dbContext.Books
+
+            List<Guid> randomBooksIds = await _dbContext.Books
+                .OrderBy(b => Guid.NewGuid())
+                .Take(n)
+                .Select(b => b.Id)
+                .ToListAsync();
+
+            var booksQueryable = _dbContext.Books
+                .Where(x => randomBooksIds.Contains(x.Id))
                 .Include(b => b.BookAuthors)
                     .ThenInclude(ba => ba.Author)
                 .Include(b => b.BookCategories)
-                    .ThenInclude(c => c.Category)
-                .OrderBy(b => Guid.NewGuid())
-                .Take(n)
-                .ToListAsync();
+                    .ThenInclude(c => c.Category);
 
-            return books;
+            List<Book> result = await booksQueryable.ToListAsync();
+
+            return result;
         }
 
         public async Task<List<Book>> GetNByRandomWithPreferences(int n, BookRecommendationPreferences preferences)
