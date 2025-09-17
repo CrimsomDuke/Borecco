@@ -35,6 +35,7 @@ namespace Infraestructure.Services.Auth
                     new Claim(ClaimTypes.Email, email)
                 }),
                 Expires = DateTime.UtcNow.AddMinutes(_jwtSettings.Value.Exp),
+                NotBefore = DateTime.UtcNow,
                 SigningCredentials = new SigningCredentials(
                     new SymmetricSecurityKey(key),
                     SecurityAlgorithms.HmacSha256Signature)

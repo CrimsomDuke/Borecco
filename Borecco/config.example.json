@@ -5,5 +5,8 @@
 	"Jwt": {
 		"SecretKey": "MY_VERY_DARK_AND_OBSCURE_SECRET_HIDDEN_FROM_YOU",
 		"Exp": 60
+	},
+	"Models": {
+		"Path" : "path"
 	}
 }
