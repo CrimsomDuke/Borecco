@@ -2,6 +2,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Identity;
 using System.Linq;
+using Domain.Collections;
 
 namespace Domain.Models.Users
 {
@@ -30,7 +31,11 @@ namespace Domain.Models.Users
 
         [AllowNull]
         public Guid? DetailsId { get; set; }
-        
+
+        public int Score { get; set; } = 0;
+
+        public List<UserAchievement> Achievements { get; set; } = new List<UserAchievement>();
+
         public User()
         {
             Id = Guid.NewGuid();
@@ -39,6 +44,8 @@ namespace Domain.Models.Users
             PasswordHash = string.Empty;
             IsAdmin = false;
             BirthDate = null;
+            Score = 0;
+            Achievements = new List<UserAchievement>();
         }
     }
 }

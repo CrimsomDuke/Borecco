@@ -132,7 +132,9 @@ namespace Borecco.Controllers.Auth
                 Username = user.Username,
                 Email = user.Email,
                 BirthDate = (DateTime)(user.BirthDate != null ? user.BirthDate : DateTime.MinValue),
-                IsAdmin = user.IsAdmin
+                IsAdmin = user.IsAdmin,
+                Achievements = user.Achievements,
+                Score = user.Score,
             };
 
             return Json(dto);

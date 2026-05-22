@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Domain.Models.Users;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,5 +14,9 @@ namespace Application.DTOs.User
         public string Email { get; set; } = string.Empty;
         public bool IsAdmin { get; set; } = false;
         public DateTime BirthDate { get; set; } = DateTime.MinValue;
+
+        public int Score { get; set; } = 0;
+
+        public List<UserAchievement> Achievements { get; set; } = new List<UserAchievement>();
     }
 }

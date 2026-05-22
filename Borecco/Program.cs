@@ -34,6 +34,8 @@ using Domain.Repositories.Recommendations;
 using Infraestructure.Repositories.Recommendations;
 using Domain.Repositories.Reviews;
 using Infraestructure.Repositories.Reviews;
+using Domain.Services.Achievments;
+using Infraestructure.Services.Achievements;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -140,6 +142,8 @@ builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IRecommendationRequestRepository, RecommendationRequestRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
+
+builder.Services.AddScoped<IAchievementEngine, AchievementEngine>();
 
 var app = builder.Build();
 

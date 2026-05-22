@@ -3,8 +3,10 @@ using Cortex.Mediator.Commands;
 using Domain.Models.Reviews;
 using Domain.Repositories.Reviews;
 using Domain.Repositories.Users;
+using Domain.Services.Achievments;
 using Domain.UnitOfWork;
 using Microsoft.Extensions.Logging;
+using Shared.Constants;
 
 namespace Application.Mediator.Reviews.Handlers
 {
@@ -15,15 +17,17 @@ namespace Application.Mediator.Reviews.Handlers
         private readonly IUserRepository _userRepository;
         private readonly IReviewRepository _reviewRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IAchievementEngine _achievementEngine;
 
         public CreateReviewHandler(IUserRepository userRepository, IReviewRepository reviewRepository, 
             IUnitOfWork unitOfWork,
-            ILogger<CreateReviewHandler> logger)
+            ILogger<CreateReviewHandler> logger, IAchievementEngine achievementEngine)
         {
             _userRepository = userRepository;
             _reviewRepository = reviewRepository;
             _unitOfWork = unitOfWork;
             _logger = logger;
+            _achievementEngine = achievementEngine;
         }
 
         public async Task<Review> Handle(CreateReviewCommand command, CancellationToken cancellationToken)
@@ -51,6 +55,11 @@ namespace Application.Mediator.Reviews.Handlers
                     CreatedAt = DateTime.UtcNow
                 };
 
+                await _achievementEngine.CheckNewAchievementUnlocked(user);
+
+                user.Score += NumericConstants.POINTS_PER_REVIEW;
+                _userRepository.Update(user);
+
                 await _reviewRepository.CreateAsync(review);
                 await _unitOfWork.Commit();
 
@@ -65,3 +74,4 @@ namespace Application.Mediator.Reviews.Handlers
         }
     }
 }
+    

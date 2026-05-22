@@ -41,6 +41,7 @@ namespace Infraestructure.Context
 
         //Users
         public virtual DbSet<User> Users { get; set; }
+        public virtual DbSet<UserAchievement> UserAchievements { get; set; }
         public virtual DbSet<UserDetails> UserDetails { get; set; }
 
         //Authors

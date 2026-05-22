@@ -20,5 +20,8 @@ namespace Shared.Constants
 
         //PREDETERMINED values
         public static int NUM_RECENT_REVIEWS = 10;
+
+        public static int POINTS_PER_REVIEW = 10;
+        public static int POINTS_PER_RECOMMENDATION_REQUEST = 50;
     }
 }

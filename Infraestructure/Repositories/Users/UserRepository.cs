@@ -74,7 +74,9 @@ namespace Infraestructure.Repositories.Users
 
         public async Task<User?> GetByIdAsync(Guid id)
         {
-            var user = await _applicationDbContext.Users.FirstAsync(u => u.Id == id);
+            var user = await _applicationDbContext.Users
+                .Include(u => u.Achievements)
+                .FirstAsync(u => u.Id == id);
             return user;
         }
 
