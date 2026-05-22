@@ -3,8 +3,10 @@ using Application.Mediator.Books.Queries;
 using Cortex.Mediator.Queries;
 using Domain.Models.Books;
 using Domain.Models.Recommendations;
+using Domain.Models.Users;
 using Domain.Repositories.Books;
 using Domain.Repositories.Recommendations;
+using Domain.Repositories.Users;
 using Domain.Services.ML;
 using Domain.UnitOfWork;
 using Microsoft.Extensions.Logging;
@@ -28,18 +30,21 @@ namespace Application.Mediator.Books.Handlers
         private readonly ILogger<GetBookRecommendationWithPreferencesHandler> _logger;
         private readonly IBookRepository _bookRepository;
         private readonly IRecommendationRequestRepository _recoRepository;
+        private readonly IUserRepository _userRepository;
         private readonly IUnitOfWork _unitOfWork;
 
         public GetBookRecommendationWithPreferencesHandler(IBookRecommenderService bookRecommenderService,
             ILogger<GetBookRecommendationWithPreferencesHandler> logger,
             IBookRepository bookRepository,
             IRecommendationRequestRepository recoRepository,
+            IUserRepository userRepository,
             IUnitOfWork unitOfWork)
         {
             _bookRecommenderService = bookRecommenderService;
             _logger = logger;
             _bookRepository = bookRepository;
             _recoRepository = recoRepository;
+            _userRepository = userRepository;
             _unitOfWork = unitOfWork;
         }
 
@@ -47,6 +52,13 @@ namespace Application.Mediator.Books.Handlers
         {
             try
             {
+
+                User? user = await _userRepository.GetByIdAsync(query.UserId);
+                if(user == null)
+                {
+                    _logger.LogWarning("User with ID {UserId} not found.", query.UserId);
+                    throw new ArgumentException($"User with ID {query.UserId} not found.");
+                }
 
                 var (isUserAbleToRequest, remaining) = await IsUserValidForRecommendation(query.UserId, query.Type);
                 if (!isUserAbleToRequest)
@@ -100,6 +112,9 @@ namespace Application.Mediator.Books.Handlers
                     RequestDate = DateTime.UtcNow,
                     Type = query.Type
                 });
+
+                user.Score += NumericConstants.POINTS_PER_RECOMMENDATION_REQUEST_COMPLETE;
+                _userRepository.Update(user);
 
                 await _unitOfWork.Commit();
 

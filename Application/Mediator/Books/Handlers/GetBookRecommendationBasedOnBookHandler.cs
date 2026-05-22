@@ -3,8 +3,10 @@ using Application.Mediator.Books.Commands;
 using Cortex.Mediator.Commands;
 using Cortex.Mediator.Queries;
 using Domain.Models.Recommendations;
+using Domain.Models.Users;
 using Domain.Repositories.Books;
 using Domain.Repositories.Recommendations;
+using Domain.Repositories.Users;
 using Domain.Services.ML;
 using Domain.UnitOfWork;
 using Microsoft.Extensions.Logging;
@@ -26,18 +28,21 @@ namespace Application.Mediator.Books.Handlers
         private readonly IBookRepository _bookRepository;
         private readonly IBookRecommenderService _bookRecommenderService;
         private readonly IRecommendationRequestRepository _recoRepository;
+        private readonly IUserRepository _userRepository;
         private readonly IUnitOfWork _unitOfWork;
 
         public GetBookRecommendationBasedOnBookHandler(ILogger<GetBookRecommendationBasedOnBookHandler> logger,
             IBookRepository bookRepository,
             IBookRecommenderService bookRecommenderService,
             IRecommendationRequestRepository recoRepository,
+            IUserRepository userRepository,
             IUnitOfWork unitOfWork)
         {
             _logger = logger;
             _bookRepository = bookRepository;
             _bookRecommenderService = bookRecommenderService;
             _recoRepository = recoRepository;
+            _userRepository = userRepository;
             _unitOfWork = unitOfWork;
         }
 
@@ -45,6 +50,12 @@ namespace Application.Mediator.Books.Handlers
         {
             try
             {
+                User? user = await _userRepository.GetByIdAsync(command.UserId);
+                if (user == null)
+                {
+                    throw new KeyNotFoundException("User not found.");
+                }
+
                 bool isUserAbleToRequest = await IsUserValidForRecommendation(command.UserId, command.Type);
                 if (!isUserAbleToRequest)
                 {
@@ -90,6 +101,9 @@ namespace Application.Mediator.Books.Handlers
                     RequestDate = DateTime.UtcNow,
                     Type = command.Type
                 });
+
+                user.Score += NumericConstants.POINTS_PER_RECOMMENDATION_REQUEST_BASIC;
+                _userRepository.Update(user);
 
                 await _unitOfWork.Commit();
 
