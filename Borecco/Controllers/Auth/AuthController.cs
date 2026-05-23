@@ -91,7 +91,7 @@ namespace Borecco.Controllers.Auth
                 var user = await _userRepository.LoginUserAsync(userLoginData.Username, userLoginData.Password);
                 if (user == null)
                 {
-                    return StatusCode(404, new { message = "Invalid Username or Password" });
+                    return StatusCode(401, new { message = "Invalid Username or Password" });
                 }
 
                 string token = _tokenService.GenerateToken(user.Id, user.Email);

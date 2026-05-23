@@ -13,7 +13,9 @@ namespace Application.Profiling.Users
                 Username = user.Username,
                 Email = user.Email,
                 IsAdmin = user.IsAdmin,
-                BirthDate = user.BirthDate ?? DateTime.MinValue
+                BirthDate = user.BirthDate ?? DateTime.MinValue,
+                Score = user.Score,
+                Achievements = user.Achievements
             };
         }
     }
