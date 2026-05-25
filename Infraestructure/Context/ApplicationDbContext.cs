@@ -5,6 +5,7 @@ using Domain.EntityTypeConfigurations.Reviews;
 using Domain.Models.Authors;
 using Domain.Models.Books;
 using Domain.Models.Categories;
+using Domain.Models.Ranking;
 using Domain.Models.Recommendations;
 using Domain.Models.Reviews;
 using Domain.Models.Users;
@@ -60,6 +61,10 @@ namespace Infraestructure.Context
 
         //Recommendations
         public virtual DbSet<RecommendationRequest> RecommendationRequests { get; set; }
+
+        //Season and SeasonRanking
+        public virtual DbSet<Season> Seasons { get; set; }
+        public virtual DbSet<SeasonRanking> SeasonRankings { get; set; }
 
     }
 }

@@ -36,6 +36,7 @@ using Domain.Repositories.Reviews;
 using Infraestructure.Repositories.Reviews;
 using Domain.Services.Achievments;
 using Infraestructure.Services.Achievements;
+using Application.Services.Ranking;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -144,6 +145,8 @@ builder.Services.AddScoped<IRecommendationRequestRepository, RecommendationReque
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 
 builder.Services.AddScoped<IAchievementEngine, AchievementEngine>();
+
+builder.Services.AddScoped<IRankingEngine, RankingEngine>();
 
 var app = builder.Build();
 

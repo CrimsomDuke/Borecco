@@ -136,6 +136,51 @@ namespace Infraestructure.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("Domain.Models.Ranking.Season", b =>
+                {
+                    b.Property<string>("SeasonName")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("Finished")
+                        .HasColumnType("bit");
+
+                    b.HasKey("SeasonName");
+
+                    b.ToTable("Seasons");
+                });
+
+            modelBuilder.Entity("Domain.Models.Ranking.SeasonRanking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SeasonName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SeasonName1")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("SeasonScore")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeasonName1");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SeasonRankings");
+                });
+
             modelBuilder.Entity("Domain.Models.Recommendations.RecommendationRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -327,6 +372,25 @@ namespace Infraestructure.Migrations
                     b.Navigation("Book");
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("Domain.Models.Ranking.SeasonRanking", b =>
+                {
+                    b.HasOne("Domain.Models.Ranking.Season", "Season")
+                        .WithMany()
+                        .HasForeignKey("SeasonName1")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Models.Users.User", "user")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Season");
+
+                    b.Navigation("user");
                 });
 
             modelBuilder.Entity("Domain.Models.Recommendations.RecommendationRequest", b =>
