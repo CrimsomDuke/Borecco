@@ -12,7 +12,7 @@ namespace Application.DTOs.Ranking
         public Guid Id { get; set; }
         public string SeasonName { get; set; } = string.Empty;
         public Guid UserId { get; set; }
-        public string UsernaName { get; set; } = string.Empty;
+        public string UserName { get; set; } = string.Empty;
         public int SeasonScore { get; set; }
         public int Position { get; set; }
 
@@ -24,7 +24,7 @@ namespace Application.DTOs.Ranking
                 Id = model.Id,
                 SeasonName = model.SeasonName,
                 UserId = model.UserId,
-                UsernaName = model.user.Username,
+                UserName = model.user.Username,
                 SeasonScore = model.SeasonScore,
                 Position = model.Position
             };
