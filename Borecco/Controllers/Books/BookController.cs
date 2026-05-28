@@ -1,5 +1,6 @@
 ﻿using Application.DTOs.Books;
 using Application.Mediator.Books.Queries;
+using Application.Profiling.Books;
 using Cortex.Mediator;
 using Domain.Models.Books;
 using Domain.Repositories.Books;
@@ -91,7 +92,9 @@ namespace Borecco.Controllers.Books
                     return NotFound("Book not found");
                 }
 
-                return Json(theBook);
+                BookDTO bookDTO = BookProfiling.FromModel(theBook);
+
+                return Json(bookDTO);
             }
             catch (Exception ex)
             {
