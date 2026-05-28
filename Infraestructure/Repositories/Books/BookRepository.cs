@@ -60,9 +60,9 @@ namespace Infraestructure.Repositories.Books
                     .Include(b => b.BookCategories)
                         .ThenInclude(bc => bc.Category);
 
-                queryable = queryable.Where(b => b.Title.Contains(searchTerm) ||
-                    b.BookAuthors.Any(a => a.Author.Name.Contains(searchTerm)) 
-                    || b.BookCategories.Any(c => c.Category.Name.Contains(searchTerm))
+                queryable = queryable.Where(b => b.Title.ToUpper().Contains(searchTerm.ToUpper()) ||
+                    b.BookAuthors.Any(a => a.Author.Name.ToUpper().Contains(searchTerm.ToUpper())) 
+                    || b.BookCategories.Any(c => c.Category.Name.ToUpper().ToUpper().Contains(searchTerm.ToUpper()))
                     );
 
                 int total = await queryable.CountAsync();

@@ -26,6 +26,13 @@ namespace Borecco.Controllers.Reviews
         [Authorize]
         public async Task<IActionResult> Create([FromBody] ReviewCreateDTO reviewData)
         {
+
+            string idString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value.ToString() + "";
+            Guid userId = Guid.Parse(idString);
+            if (userId == Guid.Empty)
+            {
+                return BadRequest("User ID is missing or invalid.");
+            }
             string error = ValidateReviewData(reviewData);
             if (!string.IsNullOrEmpty(error))
             {
@@ -34,7 +41,7 @@ namespace Borecco.Controllers.Reviews
 
             try
             {
-                CreateReviewCommand command = new CreateReviewCommand(reviewData);
+                CreateReviewCommand command = new CreateReviewCommand(reviewData, userId);
                 Review theReview = await _mediator.SendCommandAsync<CreateReviewCommand, Review>(command);
 
                 return Ok(theReview);
@@ -141,6 +148,10 @@ namespace Borecco.Controllers.Reviews
 
         private string ValidateReviewData(ReviewCreateDTO reviewData)
         {
+            if (reviewData is null)
+            {
+                return "No content in request for review creation";
+            }
             if (string.IsNullOrWhiteSpace(reviewData.Comment))
             {
                 return "Comment cannot be empty.";
@@ -153,15 +164,15 @@ namespace Borecco.Controllers.Reviews
             {
                 return "Book ID is required.";
             }
-            if (reviewData.UserId == Guid.Empty)
-            {
-                return "User ID is required.";
-            }
             return null;
         }
 
         private string ValidateReviewData(ReviewUpdateDTO reviewData)
         {
+            if(reviewData is null)
+            {
+                return "No content in request for review creation";
+            }
             if (string.IsNullOrWhiteSpace(reviewData.Comment))
             {
                 return "Comment cannot be empty.";

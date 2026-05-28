@@ -34,13 +34,13 @@ namespace Application.Mediator.Reviews.Handlers
         {
             try
             {
-                var user = await _userRepository.GetByIdAsync(command.ReviewDTO.UserId);
+                var user = await _userRepository.GetByIdAsync(command.UserId);
                 if (user == null)
                 {
                     throw new ArgumentException("User not found.");
                 }
 
-                var existsReview = await _reviewRepository.GetByBookAndUserAsync(command.ReviewDTO.BookId, command.ReviewDTO.UserId);
+                var existsReview = await _reviewRepository.GetByBookAndUserAsync(command.ReviewDTO.BookId, command.UserId);
                 if (existsReview != null)
                 {
                     throw new ArgumentException("Review already exists for this book by this user.");
@@ -49,7 +49,7 @@ namespace Application.Mediator.Reviews.Handlers
                 var review = new Review
                 {
                     BookId = command.ReviewDTO.BookId,
-                    UserId = command.ReviewDTO.UserId,
+                    UserId = command.UserId,
                     Rating = command.ReviewDTO.Rating,
                     Comment = command.ReviewDTO.Comment,
                     CreatedAt = DateTime.UtcNow
@@ -68,7 +68,7 @@ namespace Application.Mediator.Reviews.Handlers
             catch(Exception ex)
             {
                 _logger.LogError(ex, "Error creating review for book {BookId} by user {UserId}", 
-                    command.ReviewDTO.BookId, command.ReviewDTO.UserId);
+                    command.ReviewDTO.BookId, command.UserId);
                 throw;
             }
         }

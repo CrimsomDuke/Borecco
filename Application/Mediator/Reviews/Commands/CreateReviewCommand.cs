@@ -12,10 +12,12 @@ namespace Application.Mediator.Reviews.Commands
     public class CreateReviewCommand : ICommand<Review>
     {
         public ReviewCreateDTO ReviewDTO { get; set; }
+        public Guid UserId { get; set; }
 
-        public CreateReviewCommand(ReviewCreateDTO reviewDTO)
+        public CreateReviewCommand(ReviewCreateDTO reviewDTO, Guid userId)
         {
             ReviewDTO = reviewDTO;
+            UserId = userId;
         }
     }
 }
