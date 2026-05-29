@@ -82,6 +82,7 @@ namespace Application.Services.Ranking
             SeasonRankingList seasonRankingList = new SeasonRankingList();
 
             IQueryable<SeasonRanking> queryable = _context.SeasonRankings
+                .Include(sr => sr.user)
                 .Where(sr => sr.SeasonName == seasonName);
 
             seasonRankingList.TotalCount = await queryable.CountAsync();

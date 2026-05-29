@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infraestructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260525162137_v8_SeasonsAndRanking")]
-    partial class v8_SeasonsAndRanking
+    [Migration("20260529062636_v8_SeasonRanking")]
+    partial class v8_SeasonRanking
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -163,10 +163,6 @@ namespace Infraestructure.Migrations
 
                     b.Property<string>("SeasonName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SeasonName1")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("SeasonScore")
@@ -177,7 +173,7 @@ namespace Infraestructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SeasonName1");
+                    b.HasIndex("SeasonName");
 
                     b.HasIndex("UserId");
 
@@ -381,7 +377,7 @@ namespace Infraestructure.Migrations
                 {
                     b.HasOne("Domain.Models.Ranking.Season", "Season")
                         .WithMany()
-                        .HasForeignKey("SeasonName1")
+                        .HasForeignKey("SeasonName")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Infraestructure.Migrations
 {
     /// <inheritdoc />
-    public partial class v8_SeasonsAndRanking : Migration
+    public partial class v8_SeasonRanking : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -28,8 +28,7 @@ namespace Infraestructure.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    SeasonName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    SeasonName1 = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    SeasonName = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     SeasonScore = table.Column<int>(type: "int", nullable: false),
                     Position = table.Column<int>(type: "int", nullable: false)
@@ -38,8 +37,8 @@ namespace Infraestructure.Migrations
                 {
                     table.PrimaryKey("PK_SeasonRankings", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_SeasonRankings_Seasons_SeasonName1",
-                        column: x => x.SeasonName1,
+                        name: "FK_SeasonRankings_Seasons_SeasonName",
+                        column: x => x.SeasonName,
                         principalTable: "Seasons",
                         principalColumn: "SeasonName",
                         onDelete: ReferentialAction.Cascade);
@@ -52,9 +51,9 @@ namespace Infraestructure.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_SeasonRankings_SeasonName1",
+                name: "IX_SeasonRankings_SeasonName",
                 table: "SeasonRankings",
-                column: "SeasonName1");
+                column: "SeasonName");
 
             migrationBuilder.CreateIndex(
                 name: "IX_SeasonRankings_UserId",
