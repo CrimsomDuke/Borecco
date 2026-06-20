@@ -10,6 +10,7 @@ namespace Application.DTOs.Clubs
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public string Description { get; set; } = string.Empty;
         public int MembersCount { get; set; }
+        public int TotalScore { get; set; }
         public string HexRepresentativeColor { get; set; } = "#808080"; //default gray
 
         public static Club MapFromDTO(ClubDTO dto)

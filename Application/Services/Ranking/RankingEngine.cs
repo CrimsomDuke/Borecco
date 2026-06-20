@@ -1,14 +1,10 @@
 ﻿using Application.DTOs.Ranking;
+using Application.Services.Clubs;
 using Domain.Models.Ranking;
-using Domain.Models.Users;
+using Domain.Services.Achievments;
 using Domain.UnitOfWork;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Application.Services.Ranking
 {
@@ -16,12 +12,15 @@ namespace Application.Services.Ranking
     {
 
         private readonly ApplicationDbContext _context;
+        private readonly IAchievementEngine _achievementEngine;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IClubService _clubService;
 
-        public RankingEngine(ApplicationDbContext context, IUnitOfWork unitOfWork)
+        public RankingEngine(ApplicationDbContext context, IUnitOfWork unitOfWork, IAchievementEngine achievementEngine)
         {
             _context = context;
             _unitOfWork = unitOfWork;
+            _achievementEngine = achievementEngine;
         }
 
         public async Task<SeasonRankingList> GetCurrentSeasonRankingList(Guid userId, int topN = 15)
@@ -101,7 +100,7 @@ namespace Application.Services.Ranking
         public async Task<Season> StartNewSeason(string newSeasonName)
         {
             Season? currentSeason = await GetCurrentSeason();
-            if(currentSeason == null)
+            if (currentSeason == null)
             {
                 currentSeason = new Season
                 {
@@ -118,7 +117,7 @@ namespace Application.Services.Ranking
             SeasonRankingList currentSeasonRanking = await GetCurrentSeasonRankingList(Guid.Empty, int.MaxValue);
             List<SeasonRanking> seasonRankingList = currentSeasonRanking.Items
                 .Select(r => SeasonRankingDTO.ToModel(r)).ToList();
-            
+
             await _context.SeasonRankings.AddRangeAsync(seasonRankingList);
 
             //Reset user scores
@@ -126,6 +125,10 @@ namespace Application.Services.Ranking
 
             //Finish current season
             currentSeason.Finished = true;
+
+            //Set achievements for Club with the best score
+            await SetAchievementsForBestClub(currentSeason.SeasonName);
+            await SetAchievementToTop1User(currentSeason.SeasonName);
 
             //Start new season
             currentSeason = new Season
@@ -142,6 +145,32 @@ namespace Application.Services.Ranking
         public async Task<List<Season>> GetSeasons()
         {
             return await _context.Seasons.OrderByDescending(s => s.Finished).ToListAsync();
+        }
+
+        private async Task SetAchievementsForBestClub(string seasonName)
+        {
+            var bestClub = await _clubService.GetTopClubsByTotalScore(1);
+            if (bestClub.Items.Count <= 0)
+            {
+                throw new Exception("No clubs found");
+            }
+
+            List<Guid> userIds = await _context.Users
+                .Where(u => u.ClubId == bestClub.Items[0].Id)
+                .Select(u => u.Id)
+                .ToListAsync();
+
+            await _achievementEngine.SetAchievementToUsersWinningTheSeason(userIds, seasonName);
+        }
+
+        public async Task SetAchievementToTop1User(string seasonName)
+        {
+            var topUser = await _context.Users.OrderByDescending(u => u.Score).FirstOrDefaultAsync();
+            if (topUser == null)
+            {
+                throw new Exception("No users found");
+            }
+            await _achievementEngine.SetAbsoluteMasterSeasonAchievement(topUser.Id, seasonName);
         }
     }
 }

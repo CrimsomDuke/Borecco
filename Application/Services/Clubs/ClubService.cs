@@ -31,13 +31,15 @@ namespace Application.Services.Clubs
                 throw new InvalidOperationException($"A club with the name '{createClubDTO.Name}' already exists.");
             }
 
+            string uniqueCode = await GenerateUniqueClubCode(createClubDTO.Name);
+
             // Create new club entity
             var club = new Club
             {
                 Id = Guid.NewGuid(),
                 Name = createClubDTO.Name,
                 Description = createClubDTO.Description,
-                Code = createClubDTO.Code,
+                Code = uniqueCode,
                 HexRepresentativeColor = createClubDTO.HexRepresentativeColor,
                 CreatedAt = DateTime.UtcNow,
                 Members = new List<User>()
@@ -59,6 +61,15 @@ namespace Application.Services.Clubs
 
             // Map to DTO
             return MapToClubDTO(createdClub);
+        }
+
+        private async Task<string> GenerateUniqueClubCode(string name)
+        {
+            string baseCode = new string(name.Where(char.IsLetterOrDigit).Take(3).ToArray()).ToUpper();
+            // Generate a random number and append it to the base code
+            Random random = new Random();
+            int randomNumber = random.Next(1000, 10000); // Generate a 4-digit random number
+            return $"{baseCode}{randomNumber}";
         }
 
         public async Task<ClubDTO> GetClubById(Guid id)
@@ -218,6 +229,7 @@ namespace Application.Services.Clubs
                 CreatedAt = club.CreatedAt,
                 Description = club.Description,
                 MembersCount = club.Members?.Count ?? 0,
+                TotalScore = club.Members?.Sum(u => u.Score) ?? 0,
                 HexRepresentativeColor = club.HexRepresentativeColor
             };
         }
@@ -234,7 +246,6 @@ namespace Application.Services.Clubs
                 Id = Guid.NewGuid(),
                 Name = createClubDTO.Name,
                 Description = createClubDTO.Description,
-                Code = createClubDTO.Code,
                 HexRepresentativeColor = createClubDTO.HexRepresentativeColor,
                 CreatedAt = DateTime.UtcNow,
                 Members = new List<User>()

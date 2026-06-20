@@ -1,14 +1,11 @@
 ﻿using Application.DTOs.User;
 using Application.Profiling.Users;
-using Domain.Models;
 using Domain.Models.Users;
 using Domain.Repositories.Users;
 using Domain.Services.Auth;
 using Domain.UnitOfWork;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace Borecco.Controllers.Auth
@@ -22,7 +19,7 @@ namespace Borecco.Controllers.Auth
         private readonly ITokenService _tokenService;
 
         public AuthController(
-            ILogger<AuthController> logger, 
+            ILogger<AuthController> logger,
             ITokenService tokenService,
             IUserRepository userRepository,
             IUnitOfWork unitOfWork)
@@ -35,15 +32,15 @@ namespace Borecco.Controllers.Auth
 
         [HttpGet]
         [Route("api/[controller]/[action]")]
-        [Authorize]
         public async Task<IActionResult> GetUsers()
         {
-            try {
+            try
+            {
                 var users = await _userRepository.GetAllAsync();
                 var userDtos = users.Select(u => UsersProfiling.FromUserModelToUserDTO(u)).ToList();
                 return Ok(new { users = userDtos });
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Error while getting users");
                 return StatusCode(500, new { message = "Internal Server Error" });
@@ -68,7 +65,7 @@ namespace Borecco.Controllers.Auth
             }
             catch (Exception ex)
             {
-                if(ex is ArgumentException)
+                if (ex is ArgumentException)
                 {
                     return BadRequest(new { error = ex.Message });
                 }
@@ -83,7 +80,7 @@ namespace Borecco.Controllers.Auth
         {
             try
             {
-                if(userLoginData == null)
+                if (userLoginData == null)
                 {
                     return BadRequest(new { message = "User login data cannot be null" });
                 }
@@ -97,7 +94,8 @@ namespace Borecco.Controllers.Auth
                 string token = _tokenService.GenerateToken(user.Id, user.Email);
 
                 return Ok(new { token = token });
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 if (ex is ArgumentException)
                 {
@@ -121,7 +119,7 @@ namespace Borecco.Controllers.Auth
             }
 
             User? user = await _userRepository.GetByIdAsync(userId);
-            if(user == null)
+            if (user == null)
             {
                 return BadRequest("User not found");
             }

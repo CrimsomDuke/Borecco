@@ -1,14 +1,8 @@
 ﻿using Domain.Models.Users;
-using Domain.Repositories.Reviews;
 using Domain.Repositories.Users;
 using Domain.Services.Achievments;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Infraestructure.Services.Achievements
 {
@@ -21,7 +15,11 @@ namespace Infraestructure.Services.Achievements
         private const string ONE_BOOK_TO_RULE_THEM_ALL_ACHIEVEMENT_NAME = "One Book To Rule Them All";
         private const string ROOKIE_BOOKWORM_ACHIEVEMENT_NAME = "Rookie Bookworm";
 
-        public AchievementEngine(IUserRepository userRepository, 
+        //unique title of Winning each season
+        private const string WINNING_EVERY_SEASON_ACHIEVEMENT_NAME = "Lord of the Season {{SEASON_NAME}} and beyond";
+        private const string ABSOLUTE_MASTER_SEASON_ACHIEVEMENT = "Absolute {{SEASON_NAME}}";
+
+        public AchievementEngine(IUserRepository userRepository,
             ApplicationDbContext applicationDbContext)
         {
             _userRepository = userRepository;
@@ -73,7 +71,7 @@ namespace Infraestructure.Services.Achievements
         public async Task<UserAchievement?> CheckOneBookToRuleThemAllAchievement(Guid userId)
         {
 
-            if(await _applicationDbContext.UserAchievements.AnyAsync(ua => ua.UserId == userId && ua.Name == ONE_BOOK_TO_RULE_THEM_ALL_ACHIEVEMENT_NAME))
+            if (await _applicationDbContext.UserAchievements.AnyAsync(ua => ua.UserId == userId && ua.Name == ONE_BOOK_TO_RULE_THEM_ALL_ACHIEVEMENT_NAME))
             {
                 return null;
             }
@@ -85,7 +83,7 @@ namespace Infraestructure.Services.Achievements
                 .Where(r => r.Book.Title.ToUpper().Contains("LORD OF THE RINGS"))
                 .CountAsync();
 
-            if(reviewsCount >= 3)
+            if (reviewsCount >= 3)
             {
                 UserAchievement achievement = new UserAchievement
                 {
@@ -98,6 +96,43 @@ namespace Infraestructure.Services.Achievements
 
             return null;
 
+        }
+
+        public async Task SetAchievementToUsersWinningTheSeason(List<Guid> winnerIds, string seasonName)
+        {
+            string achievementName = WINNING_EVERY_SEASON_ACHIEVEMENT_NAME.Replace("{{SEASON_NAME}}", seasonName);
+            List<User> users = await _applicationDbContext.Users.Where(u => winnerIds.Contains(u.Id)).ToListAsync();
+
+            foreach (User user in users)
+            {
+                user.Achievements.Add(new UserAchievement
+                {
+                    UserId = user.Id,
+                    Name = achievementName,
+                    Description = achievementName
+                });
+            }
+
+            await _applicationDbContext.SaveChangesAsync();
+        }
+
+        public async Task SetAbsoluteMasterSeasonAchievement(Guid top1User, string seasonName)
+        {
+            string achievementName = ABSOLUTE_MASTER_SEASON_ACHIEVEMENT.Replace("{{SEASON_NAME}}", seasonName);
+            User user = await _applicationDbContext.Users.Where(u => u.Id == top1User).FirstOrDefaultAsync();
+            if (user == null)
+            {
+                throw new ArgumentException("User not found");
+            }
+
+            user.Achievements.Add(new UserAchievement
+            {
+                UserId = user.Id,
+                Name = achievementName,
+                Description = achievementName
+            });
+
+            await _applicationDbContext.SaveChangesAsync();
         }
     }
 }
