@@ -1,42 +1,40 @@
-using Borecco.Controllers.Home;
-using Serilog.Sinks.MSSqlServer;
-using Serilog;
-using Infraestructure.Context;
-using Microsoft.EntityFrameworkCore;
-using Domain.Settings;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
-using Domain.Services.Auth;
-using Infraestructure.Services.Auth;
+using Application.Mediator.Books.Handlers;
+using Application.Services.Clubs;
+using Application.Services.Ranking;
+using Borecco.Executions;
+using Cortex.Mediator.DependencyInjection;
+using Domain.Repositories.Authors;
+using Domain.Repositories.Books;
+using Domain.Repositories.Categories;
+using Domain.Repositories.Clubs;
+using Domain.Repositories.Recommendations;
+using Domain.Repositories.Reviews;
 using Domain.Repositories.Users;
-using Infraestructure.Repositories.Users;
-using Microsoft.OpenApi.Models;
+using Domain.Services.Achievments;
+using Domain.Services.Auth;
+using Domain.Services.ML;
+using Domain.Settings;
 using Domain.UnitOfWork;
 using Infraestructure.ApplicationUnitOfWork;
-using Domain.Repositories.Books;
-using Infraestructure.Repositories.Books;
-using Domain.Repositories.Authors;
+using Infraestructure.Context;
 using Infraestructure.Repositories.Authors;
-using Domain.Repositories.Categories;
+using Infraestructure.Repositories.Books;
 using Infraestructure.Repositories.Categories;
-using System.Text.Json.Serialization;
-using Newtonsoft.Json;
-using Borecco.Executions;
-using Infraestructure.Services.ML.ModelTrainers;
-using Domain.Services.ML;
-using Infraestructure.Services.ML.Utils;
-using Infraestructure.Services.ML;
-using Cortex.Mediator.DependencyInjection;
-using System.Reflection;
-using Application.Mediator.Books.Handlers;
-using Domain.Repositories.Recommendations;
+using Infraestructure.Repositories.Clubs;
 using Infraestructure.Repositories.Recommendations;
-using Domain.Repositories.Reviews;
 using Infraestructure.Repositories.Reviews;
-using Domain.Services.Achievments;
+using Infraestructure.Repositories.Users;
 using Infraestructure.Services.Achievements;
-using Application.Services.Ranking;
+using Infraestructure.Services.Auth;
+using Infraestructure.Services.ML;
+using Infraestructure.Services.ML.ModelTrainers;
+using Infraestructure.Services.ML.Utils;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using Serilog;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -143,10 +141,13 @@ builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IRecommendationRequestRepository, RecommendationRequestRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
+builder.Services.AddScoped<IClubRepository, ClubRepository>();
 
 builder.Services.AddScoped<IAchievementEngine, AchievementEngine>();
-
 builder.Services.AddScoped<IRankingEngine, RankingEngine>();
+
+//Application layer services
+builder.Services.AddScoped<IClubService, ClubService>();
 
 var app = builder.Build();
 

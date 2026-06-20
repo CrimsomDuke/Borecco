@@ -96,7 +96,6 @@ namespace Infraestructure.Repositories.Clubs
             return club;
         }
 
-
         public async Task<bool> RemoveAsync(Guid id)
         {
             Club? club = await GetByIdAsync(id);
@@ -132,6 +131,16 @@ namespace Infraestructure.Repositories.Clubs
             var clubs = await _context.Clubs
                 .Include(c => c.Members)
                 .OrderByDescending(c => c.Members.Count)
+                .Take(limit)
+                .ToListAsync();
+            return clubs;
+        }
+
+        public Task<List<Club>> GetTopClubsByTotalScore(int limit = 10)
+        {
+            var clubs = _context.Clubs
+                .Include(c => c.Members)
+                .OrderByDescending(c => c.Members.Sum(m => m.Score))
                 .Take(limit)
                 .ToListAsync();
             return clubs;

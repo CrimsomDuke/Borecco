@@ -11,5 +11,7 @@ namespace Domain.Repositories.Clubs
         Task<int> GetMemberCountAsync(Guid clubId);
 
         Task<List<Club>> GetTopClubsAsync(int limit = 10);
+
+        Task<List<Club>> GetTopClubsByTotalScore(int limit = 10);
     }
 }

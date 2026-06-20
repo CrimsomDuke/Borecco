@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infraestructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260620161057_v9_Clubs")]
+    [Migration("20260620181800_v9_Clubs")]
     partial class v9_Clubs
     {
         /// <inheritdoc />
@@ -147,12 +147,17 @@ namespace Infraestructure.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HexRepresentativeColor")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
