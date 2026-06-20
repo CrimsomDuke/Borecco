@@ -1,5 +1,4 @@
 ﻿using Domain.Models.Authors;
-using Domain.Models.Books;
 using Domain.Repositories.Authors;
 using Infraestructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -75,7 +74,7 @@ namespace Infraestructure.Repositories.Authors
             var localAuthor = _context.Authors.Local
                 .FirstOrDefault(a => a.Name.ToUpper().Contains(entity.Name.ToUpper()));
 
-            if(localAuthor != null)
+            if (localAuthor != null)
             {
                 return localAuthor;
             }

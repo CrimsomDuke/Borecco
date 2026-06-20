@@ -1,8 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Domain.Models.Clubs;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
-using Microsoft.AspNetCore.Identity;
-using System.Linq;
-using Domain.Collections;
 
 namespace Domain.Models.Users
 {
@@ -33,6 +31,9 @@ namespace Domain.Models.Users
         public Guid? DetailsId { get; set; }
 
         public int Score { get; set; } = 0;
+
+        public Guid? ClubId { get; set; } = Guid.Empty;
+        public Club? Club { get; set; }
 
         public List<UserAchievement> Achievements { get; set; } = new List<UserAchievement>();
 

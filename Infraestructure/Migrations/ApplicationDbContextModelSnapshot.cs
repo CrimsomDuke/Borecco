@@ -136,6 +136,32 @@ namespace Infraestructure.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("Domain.Models.Clubs.Club", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Clubs");
+                });
+
             modelBuilder.Entity("Domain.Models.Ranking.Season", b =>
                 {
                     b.Property<string>("SeasonName")
@@ -245,6 +271,9 @@ namespace Infraestructure.Migrations
                     b.Property<DateTime?>("BirthDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("ClubId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid?>("DetailsId")
                         .HasColumnType("uniqueidentifier");
 
@@ -270,6 +299,8 @@ namespace Infraestructure.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClubId");
 
                     b.HasIndex("Email")
                         .IsUnique();
@@ -419,6 +450,15 @@ namespace Infraestructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Models.Users.User", b =>
+                {
+                    b.HasOne("Domain.Models.Clubs.Club", "Club")
+                        .WithMany("Members")
+                        .HasForeignKey("ClubId");
+
+                    b.Navigation("Club");
+                });
+
             modelBuilder.Entity("Domain.Models.Users.UserAchievement", b =>
                 {
                     b.HasOne("Domain.Models.Users.User", "User")
@@ -456,6 +496,11 @@ namespace Infraestructure.Migrations
             modelBuilder.Entity("Domain.Models.Categories.Category", b =>
                 {
                     b.Navigation("BookCategories");
+                });
+
+            modelBuilder.Entity("Domain.Models.Clubs.Club", b =>
+                {
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("Domain.Models.Users.User", b =>

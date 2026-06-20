@@ -5,16 +5,12 @@ using Domain.EntityTypeConfigurations.Reviews;
 using Domain.Models.Authors;
 using Domain.Models.Books;
 using Domain.Models.Categories;
+using Domain.Models.Clubs;
 using Domain.Models.Ranking;
 using Domain.Models.Recommendations;
 using Domain.Models.Reviews;
 using Domain.Models.Users;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Infraestructure.Context
 {
@@ -53,7 +49,7 @@ namespace Infraestructure.Context
 
         //Books
         public virtual DbSet<Book> Books { get; set; }
-        public virtual DbSet<BookAuthor> BookAuthors { get; set;}
+        public virtual DbSet<BookAuthor> BookAuthors { get; set; }
         public virtual DbSet<BookCategory> BookCategories { get; set; }
 
         //Reviews
@@ -65,6 +61,9 @@ namespace Infraestructure.Context
         //Season and SeasonRanking
         public virtual DbSet<Season> Seasons { get; set; }
         public virtual DbSet<SeasonRanking> SeasonRankings { get; set; }
+
+        //Clubs
+        public virtual DbSet<Club> Clubs { get; set; }
 
     }
 }
