@@ -40,7 +40,7 @@ namespace YourProject.Web.Controllers.Api
         /// GET: api/club
         /// List clubs with pagination and search
         /// </summary>
-        [HttpGet]
+        [HttpGet("search")]
         public async Task<ActionResult<PagedBasedResult<ClubDTO>>> ListClubs(
             [FromQuery] int pageNumber = 0,
             [FromQuery] int pageSize = 10,
