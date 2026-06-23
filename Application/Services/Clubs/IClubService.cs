@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.Clubs;
+using Application.DTOs.User;
 using Shared.Pagination;
 
 namespace Application.Services.Clubs
@@ -12,5 +13,7 @@ namespace Application.Services.Clubs
         public Task<ClubDTO> LeaveClub(Guid clubId, Guid userId);
         public Task<PagedBasedResult<ClubDTO>> GetTopClubs(int limit);
         public Task<PagedBasedResult<ClubDTO>> GetTopClubsByTotalScore(int limit);
+        public Task<bool> IsUserInClub(Guid clubId, Guid userId);
+        public Task<PagedBasedResult<UserDTO>> GetTopClubMembers(Guid clubId, int limit);
     }
 }

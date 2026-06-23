@@ -3,13 +3,10 @@ using Application.Mediator.Books.Commands;
 using Application.Mediator.Books.Queries;
 using Cortex.Mediator;
 using Domain.Repositories.Books;
-using Domain.Services.ML;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.VisualBasic;
 using Shared.Constants;
 using Shared.Filtering.Books;
-using System.Reflection.Metadata;
 using System.Security.Claims;
 
 namespace Borecco.Controllers.Recommendations
@@ -46,9 +43,9 @@ namespace Borecco.Controllers.Recommendations
                 var prediction = await _mediator.SendQueryAsync<GetBookRecommendationsBasedOnBookQuery, List<BookRecommendationDTO>>(query);
                 return Ok(prediction);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                if(ex is ArgumentException || ex is KeyNotFoundException)
+                if (ex is ArgumentException || ex is KeyNotFoundException)
                 {
                     _logger.LogWarning(ex, "Invalid request for book recommendation for book ID {BookId}", id);
                     return BadRequest(ex.Message);
@@ -80,9 +77,10 @@ namespace Borecco.Controllers.Recommendations
                     .SendQueryAsync<GetBookRecommendationWithPreferencesQuery, List<BookRecommendationDTO>>(query);
 
                 return Ok(recommendations);
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
-                if(ex is ArgumentException || ex is KeyNotFoundException)
+                if (ex is ArgumentException || ex is KeyNotFoundException)
                 {
                     _logger.LogWarning(ex, "Invalid request for book recommendation with preferences for book ID {BookId}", id);
                     return BadRequest(ex.Message);
@@ -112,7 +110,7 @@ namespace Borecco.Controllers.Recommendations
 
                 int totalBooks = await _bookRepository.TotalAsync();
 
-                GetBookRecommendationWithPreferencesQuery query = 
+                GetBookRecommendationWithPreferencesQuery query =
                     new GetBookRecommendationWithPreferencesQuery(id, userId, preferences,
                         NumericConstants.DEFAULT_MAX_BOOKS, totalBooks, Shared.Enums.RecommendationType.Complete);
 

@@ -1,9 +1,12 @@
 ﻿using Application.DTOs.Clubs;
+using Application.DTOs.User;
+using Application.Profiling.Users;
 using Domain.Models.Clubs;
 using Domain.Models.Users;
 using Domain.Repositories.Clubs;
 using Domain.Repositories.Users;
 using Domain.UnitOfWork;
+using Infraestructure.Context;
 using Shared.Pagination;
 
 namespace Application.Services.Clubs
@@ -11,15 +14,18 @@ namespace Application.Services.Clubs
     public class ClubService : IClubService
     {
         private readonly IClubRepository _clubRepository;
-        private readonly IUserRepository _userRepository; // Assuming you have this
+        private readonly IUserRepository _userRepository;
+        private readonly ApplicationDbContext _context;
 
         private readonly IUnitOfWork _unitOfWork;
 
-        public ClubService(IClubRepository clubRepository, IUserRepository userRepository, IUnitOfWork unitOfWork)
+        public ClubService(IClubRepository clubRepository, IUserRepository userRepository,
+                IUnitOfWork unitOfWork, ApplicationDbContext context)
         {
             _clubRepository = clubRepository;
             _userRepository = userRepository;
             _unitOfWork = unitOfWork;
+            _context = context;
         }
 
         public async Task<ClubDTO> CreateClub(CreateClubDTO createClubDTO)
@@ -234,21 +240,32 @@ namespace Application.Services.Clubs
             };
         }
 
-        private Club MapToClubEntity(ClubDTO clubDTO)
+        public async Task<bool> IsUserInClub(Guid clubId, Guid userId)
         {
-            return ClubDTO.MapFromDTO(clubDTO);
+            var club = await _clubRepository.GetClubWithMembersAsync(clubId);
+            return club != null && club.Members.Any(m => m.Id == userId);
         }
 
-        private Club MapToClubEntity(CreateClubDTO createClubDTO)
+        public async Task<PagedBasedResult<UserDTO>> GetTopClubMembers(Guid clubId, int limit)
         {
-            return new Club
+            var club = await _clubRepository.GetClubWithMembersAsync(clubId);
+            if (club == null)
             {
-                Id = Guid.NewGuid(),
-                Name = createClubDTO.Name,
-                Description = createClubDTO.Description,
-                HexRepresentativeColor = createClubDTO.HexRepresentativeColor,
-                CreatedAt = DateTime.UtcNow,
-                Members = new List<User>()
+                throw new KeyNotFoundException($"Club with ID {clubId} not found.");
+            }
+
+            var topMembers = club.Members
+                .OrderBy(u => u.Score)
+                .Take(limit)
+                .Select(u => UsersProfiling.FromUserModelToUserDTO(u));
+
+            return new PagedBasedResult<UserDTO>
+            {
+                Items = topMembers.ToList(),
+                TotalCount = club.Members.Count,
+                PageSize = limit,
+                PageNumber = 1,
+                IsSuccess = true
             };
         }
     }

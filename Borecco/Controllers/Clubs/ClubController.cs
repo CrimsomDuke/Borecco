@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.Clubs;
+using Application.DTOs.User;
 using Application.Services.Clubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -127,6 +128,23 @@ namespace YourProject.Web.Controllers.Api
             [FromQuery] int limit = 10)
         {
             var result = await _clubService.GetTopClubsByTotalScore(limit);
+            return Ok(result);
+        }
+
+        [HttpGet("{clubId}/am-I-member")]
+        public async Task<ActionResult<bool>> IsUserInClub(Guid clubId)
+        {
+            var currentUserId = GetCurrentUserId();
+            var isMember = await _clubService.IsUserInClub(clubId, currentUserId);
+            return Ok(isMember);
+        }
+
+        [HttpGet("{clubId}/members-ranking")]
+        public async Task<ActionResult<PagedBasedResult<UserDTO>>> GetTopClubMembers(
+            Guid clubId,
+            [FromQuery] int limit = 10)
+        {
+            var result = await _clubService.GetTopClubMembers(clubId, limit);
             return Ok(result);
         }
     }
