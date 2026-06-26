@@ -2,6 +2,7 @@ using Application.Mediator.Books.Handlers;
 using Application.Services.Clubs;
 using Application.Services.Ranking;
 using Borecco.Executions;
+using Borecco.Handler;
 using Cortex.Mediator.DependencyInjection;
 using Domain.Repositories.Authors;
 using Domain.Repositories.Books;
@@ -110,6 +111,15 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        context.ProblemDetails.Extensions.Clear();
+    };
+});
+
 builder.Services.AddCortexMediator(
     builder.Configuration,
     //hanlders are in the Application project
@@ -166,6 +176,9 @@ if (app.Environment.IsDevelopment())
 //Middlewares
 
 app.UseHttpsRedirection();
+
+//middleware de exceptions
+app.UseExceptionHandler();
 
 app.UseAuthentication();
 app.UseAuthorization();

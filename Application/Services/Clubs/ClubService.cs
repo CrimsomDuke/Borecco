@@ -34,7 +34,7 @@ namespace Application.Services.Clubs
             var existingClub = await _clubRepository.GetClubByNameAsync(createClubDTO.Name);
             if (existingClub != null)
             {
-                throw new InvalidOperationException($"A club with the name '{createClubDTO.Name}' already exists.");
+                throw new ArgumentException($"A club with the name '{createClubDTO.Name}' already exists.");
             }
 
             string uniqueCode = await GenerateUniqueClubCode(createClubDTO.Name);
@@ -150,11 +150,17 @@ namespace Application.Services.Clubs
                 throw new KeyNotFoundException($"User with ID {userId} not found.");
             }
 
+            if (user.ClubId != null && user.ClubId != Guid.Empty)
+            {
+                throw new ArgumentException("User is already a member of another club.");
+            }
+
             // Check if user is already a member
             if (club.Members.Any(m => m.Id == userId))
             {
-                throw new InvalidOperationException("User is already a member of this club.");
+                throw new ArgumentException("User is already a member of this club.");
             }
+
 
             // Add user to club
             club.Members.Add(user);
@@ -185,7 +191,7 @@ namespace Application.Services.Clubs
             // Check if user is a member
             if (!club.Members.Any(m => m.Id == userId))
             {
-                throw new InvalidOperationException("User is not a member of this club.");
+                throw new ArgumentException("User is not a member of this club.");
             }
 
             // Remove user from club

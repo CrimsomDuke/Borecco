@@ -1,9 +1,5 @@
-﻿using Domain.Models.Users;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Application.DTOs.Clubs;
+using Domain.Models.Users;
 
 namespace Application.DTOs.User
 {
@@ -18,5 +14,6 @@ namespace Application.DTOs.User
         public int Score { get; set; } = 0;
 
         public List<UserAchievement> Achievements { get; set; } = new List<UserAchievement>();
+        public ClubDTO? Club { get; set; } = null;
     }
 }

@@ -5,11 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Shared.Pagination;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Infraestructure.Repositories.Users
 {
@@ -34,7 +29,7 @@ namespace Infraestructure.Repositories.Users
         {
             try
             {
-                if(username.IsNullOrEmpty() || email.IsNullOrEmpty() || password.IsNullOrEmpty())
+                if (username.IsNullOrEmpty() || email.IsNullOrEmpty() || password.IsNullOrEmpty())
                 {
                     throw new ArgumentNullException("User creation data cannot be null");
                 }
@@ -59,7 +54,7 @@ namespace Infraestructure.Repositories.Users
                 _logger.LogInformation("User created successfully with ID: {UserId}", user.Id);
                 return user;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Error while creating user");
                 throw;
@@ -76,6 +71,7 @@ namespace Infraestructure.Repositories.Users
         {
             var user = await _applicationDbContext.Users
                 .Include(u => u.Achievements)
+                .Include(u => u.Club)
                 .FirstAsync(u => u.Id == id);
             return user;
         }

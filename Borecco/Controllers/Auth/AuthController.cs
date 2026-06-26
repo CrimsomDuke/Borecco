@@ -124,16 +124,7 @@ namespace Borecco.Controllers.Auth
                 return BadRequest("User not found");
             }
 
-            UserDTO dto = new UserDTO
-            {
-                Id = user.Id,
-                Username = user.Username,
-                Email = user.Email,
-                BirthDate = (DateTime)(user.BirthDate != null ? user.BirthDate : DateTime.MinValue),
-                IsAdmin = user.IsAdmin,
-                Achievements = user.Achievements,
-                Score = user.Score,
-            };
+            UserDTO dto = UsersProfiling.FromUserModelToUserDTO(user);
 
             return Json(dto);
         }
