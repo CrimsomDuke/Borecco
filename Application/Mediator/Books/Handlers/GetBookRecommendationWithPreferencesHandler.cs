@@ -13,12 +13,6 @@ using Microsoft.Extensions.Logging;
 using Shared.Constants;
 using Shared.Enums;
 using Shared.Helpers;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace Application.Mediator.Books.Handlers
 {
@@ -54,13 +48,19 @@ namespace Application.Mediator.Books.Handlers
             {
 
                 User? user = await _userRepository.GetByIdAsync(query.UserId);
-                if(user == null)
+                if (user == null)
                 {
                     _logger.LogWarning("User with ID {UserId} not found.", query.UserId);
                     throw new ArgumentException($"User with ID {query.UserId} not found.");
                 }
 
-                var (isUserAbleToRequest, remaining) = await IsUserValidForRecommendation(query.UserId, query.Type);
+                int requiredScore = GlobalHelper.GetRequiredScoreForRecommendation(query.Type);
+                if (user.Score < requiredScore)
+                {
+                    throw new ArgumentException($"User does not have enough score to request this type of recommendation. Required: {requiredScore}, Current: {user.Score}");
+                }
+
+                var (isUserAbleToRequest, remaining) = await IsUserValidForRecommendation(user, query.Type);
                 if (!isUserAbleToRequest)
                 {
                     throw new ArgumentException($"You have recently requested recommendations. Please wait {remaining} minutes before making another request.");
@@ -83,15 +83,15 @@ namespace Application.Mediator.Books.Handlers
                 }
 
                 List<(Guid, float)> recommendationsScores =
-                    await _bookRecommenderService.GetBookRecommendationsWithPreferences(query.BookId, 
+                    await _bookRecommenderService.GetBookRecommendationsWithPreferences(query.BookId,
                         query.Preferences, query.Limit, query.SampleSize);
 
 
                 List<BookRecommendationDTO> recommendations = new List<BookRecommendationDTO>();
-                foreach(var (bookId, score) in recommendationsScores)
+                foreach (var (bookId, score) in recommendationsScores)
                 {
                     Book? theBook = await _bookRepository.GetByIdAsync(bookId);
-                    if(theBook != null)
+                    if (theBook != null)
                     {
                         recommendations.Add(new BookRecommendationDTO
                         {
@@ -113,23 +113,23 @@ namespace Application.Mediator.Books.Handlers
                     Type = query.Type
                 });
 
-                user.Score += NumericConstants.POINTS_PER_RECOMMENDATION_REQUEST_COMPLETE;
+                user.Score -= NumericConstants.POINTS_PER_RECOMMENDATION_REQUEST_COMPLETE;
                 _userRepository.Update(user);
 
                 await _unitOfWork.Commit();
 
                 return recommendations;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Error while generating book recommendation with preferences for book ID {BookId}", query.BookId);
                 throw;
             }
         }
 
-        private async Task<(bool, int)> IsUserValidForRecommendation(Guid userId, RecommendationType type)
+        private async Task<(bool, int)> IsUserValidForRecommendation(User user, RecommendationType type)
         {
-            RecommendationRequest? lastRequest = await _recoRepository.GetLastByUserAndType(userId, type);
+            RecommendationRequest? lastRequest = await _recoRepository.GetLastByUserAndType(user.Id, type);
             if (lastRequest == null)
             {
                 return (true, 0);

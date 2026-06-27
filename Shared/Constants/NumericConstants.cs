@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Shared.Constants
+﻿namespace Shared.Constants
 {
     public class NumericConstants
     {
@@ -23,6 +17,7 @@ namespace Shared.Constants
 
         public static int POINTS_PER_REVIEW = 10;
         public static int POINTS_PER_RECOMMENDATION_REQUEST_BASIC = 50;
+        public static int POINTS_PER_RECOMMENDATION_REQUEST_ADVANCED = 75;
         public static int POINTS_PER_RECOMMENDATION_REQUEST_COMPLETE = 100;
     }
 }

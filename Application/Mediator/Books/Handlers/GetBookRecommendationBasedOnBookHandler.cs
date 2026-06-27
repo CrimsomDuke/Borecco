@@ -1,6 +1,5 @@
 ﻿using Application.DTOs.BookRecommendation;
 using Application.Mediator.Books.Commands;
-using Cortex.Mediator.Commands;
 using Cortex.Mediator.Queries;
 using Domain.Models.Recommendations;
 using Domain.Models.Users;
@@ -13,11 +12,6 @@ using Microsoft.Extensions.Logging;
 using Shared.Constants;
 using Shared.Enums;
 using Shared.Helpers;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Application.Mediator.Books.Handlers
 {
@@ -54,6 +48,12 @@ namespace Application.Mediator.Books.Handlers
                 if (user == null)
                 {
                     throw new KeyNotFoundException("User not found.");
+                }
+
+                int requiredScore = GlobalHelper.GetRequiredScoreForRecommendation(command.Type);
+                if (user.Score < requiredScore)
+                {
+                    throw new ArgumentException($"User does not have enough score to request this type of recommendation. Required: {requiredScore}, Current: {user.Score}");
                 }
 
                 bool isUserAbleToRequest = await IsUserValidForRecommendation(command.UserId, command.Type);
@@ -102,16 +102,16 @@ namespace Application.Mediator.Books.Handlers
                     Type = command.Type
                 });
 
-                user.Score += NumericConstants.POINTS_PER_RECOMMENDATION_REQUEST_BASIC;
+                user.Score -= NumericConstants.POINTS_PER_RECOMMENDATION_REQUEST_BASIC;
                 _userRepository.Update(user);
 
                 await _unitOfWork.Commit();
 
                 return bookRecommendations;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                if(ex is ArgumentException || ex is KeyNotFoundException)
+                if (ex is ArgumentException || ex is KeyNotFoundException)
                 {
                     _logger.LogWarning(ex, "Invalid request for book recommendations for book ID {BookId}", command.BookId);
                     throw;
@@ -124,7 +124,7 @@ namespace Application.Mediator.Books.Handlers
         private async Task<bool> IsUserValidForRecommendation(Guid userId, RecommendationType type)
         {
             RecommendationRequest? lastRequest = await _recoRepository.GetLastByUserAndType(userId, type);
-            if(lastRequest == null)
+            if (lastRequest == null)
             {
                 return true;
             }
