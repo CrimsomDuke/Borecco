@@ -56,6 +56,7 @@ namespace Application.Mediator.Books.Handlers
                     throw new ArgumentException($"User does not have enough score to request this type of recommendation. Required: {requiredScore}, Current: {user.Score}");
                 }
 
+
                 bool isUserAbleToRequest = await IsUserValidForRecommendation(command.UserId, command.Type);
                 if (!isUserAbleToRequest)
                 {

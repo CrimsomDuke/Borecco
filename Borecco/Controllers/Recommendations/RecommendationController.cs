@@ -30,105 +30,66 @@ namespace Borecco.Controllers.Recommendations
         [Authorize]
         public async Task<IActionResult> GetBookRecommendation(Guid id)
         {
-            try
+            string idString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value.ToString() + "";
+            Guid userId = Guid.Parse(idString);
+            if (userId == Guid.Empty)
             {
-                string idString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value.ToString() + "";
-                Guid userId = Guid.Parse(idString);
-                if (userId == Guid.Empty)
-                {
-                    return BadRequest("User ID is missing or invalid.");
-                }
+                return BadRequest("User ID is missing or invalid.");
+            }
 
-                GetBookRecommendationsBasedOnBookQuery query = new GetBookRecommendationsBasedOnBookQuery(id, userId);
-                var prediction = await _mediator.SendQueryAsync<GetBookRecommendationsBasedOnBookQuery, List<BookRecommendationDTO>>(query);
-                return Ok(prediction);
-            }
-            catch (Exception ex)
-            {
-                if (ex is ArgumentException || ex is KeyNotFoundException)
-                {
-                    _logger.LogWarning(ex, "Invalid request for book recommendation for book ID {BookId}", id);
-                    return BadRequest(ex.Message);
-                }
-                _logger.LogError(ex, "Error getting book recommendation for book ID {BookId}", id);
-                return StatusCode(500, "Internal server error");
-            }
+            GetBookRecommendationsBasedOnBookQuery query = new GetBookRecommendationsBasedOnBookQuery(id, userId);
+            var prediction = await _mediator.SendQueryAsync<GetBookRecommendationsBasedOnBookQuery, List<BookRecommendationDTO>>(query);
+            return Ok(prediction);
         }
 
         [HttpPost("api/[controller]/[action]/{id}")]
         public async Task<IActionResult> GetAdvancedBookRecommendation(Guid id, [FromBody] BookRecommendationPreferences preferences)
         {
-            try
+            string idString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value.ToString() + "";
+            Guid userId = Guid.Parse(idString);
+            if (userId == Guid.Empty)
             {
-                string idString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value.ToString() + "";
-                Guid userId = Guid.Parse(idString);
-                if (userId == Guid.Empty)
-                {
-                    return BadRequest("User ID is missing or invalid.");
-                }
-
-                if (preferences == null)
-                {
-                    return BadRequest("Preferences cannot be null.");
-                }
-
-                GetBookRecommendationWithPreferencesQuery query = new GetBookRecommendationWithPreferencesQuery(id, userId, preferences);
-                List<BookRecommendationDTO> recommendations = await _mediator
-                    .SendQueryAsync<GetBookRecommendationWithPreferencesQuery, List<BookRecommendationDTO>>(query);
-
-                return Ok(recommendations);
+                return BadRequest("User ID is missing or invalid.");
             }
-            catch (Exception ex)
+
+            if (preferences == null)
             {
-                if (ex is ArgumentException || ex is KeyNotFoundException)
-                {
-                    _logger.LogWarning(ex, "Invalid request for book recommendation with preferences for book ID {BookId}", id);
-                    return BadRequest(ex.Message);
-                }
-                _logger.LogError(ex, "Error while generating recommendation");
-                return StatusCode(500, "Error while generating recommendation");
+                return BadRequest("Preferences cannot be null.");
             }
+
+            GetBookRecommendationWithPreferencesQuery query = new GetBookRecommendationWithPreferencesQuery(id, userId, preferences);
+            List<BookRecommendationDTO> recommendations = await _mediator
+                .SendQueryAsync<GetBookRecommendationWithPreferencesQuery, List<BookRecommendationDTO>>(query);
+
+            return Ok(recommendations);
         }
 
         [HttpPost("api/[controller]/[action]/{id}")]
         [Authorize]
         public async Task<IActionResult> GetCompleteBookRecommendation(Guid id, [FromBody] BookRecommendationPreferences preferences)
         {
-            try
+            string idString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value.ToString() + "";
+            Guid userId = Guid.Parse(idString);
+            if (userId == Guid.Empty)
             {
-                string idString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value.ToString() + "";
-                Guid userId = Guid.Parse(idString);
-                if (userId == Guid.Empty)
-                {
-                    return BadRequest("User ID is missing or invalid.");
-                }
-
-                if (preferences == null)
-                {
-                    return BadRequest("Preferences cannot be null.");
-                }
-
-                int totalBooks = await _bookRepository.TotalAsync();
-
-                GetBookRecommendationWithPreferencesQuery query =
-                    new GetBookRecommendationWithPreferencesQuery(id, userId, preferences,
-                        NumericConstants.DEFAULT_MAX_BOOKS, totalBooks, Shared.Enums.RecommendationType.Complete);
-
-                List<BookRecommendationDTO> recommendations = await _mediator
-                    .SendQueryAsync<GetBookRecommendationWithPreferencesQuery, List<BookRecommendationDTO>>(query);
-
-                return Ok(recommendations);
+                return BadRequest("User ID is missing or invalid.");
             }
-            catch (Exception ex)
+
+            if (preferences == null)
             {
-                if (ex is ArgumentException || ex is KeyNotFoundException)
-                {
-                    _logger.LogWarning(ex, "Invalid request for book recommendation with preferences for book ID {BookId}", id);
-                    return BadRequest(ex.Message);
-                }
-                _logger.LogError(ex, "Error while generating recommendation");
-                return StatusCode(500, "Error while generating recommendation");
+                return BadRequest("Preferences cannot be null.");
             }
+
+            int totalBooks = await _bookRepository.TotalAsync();
+
+            GetBookRecommendationWithPreferencesQuery query =
+                new GetBookRecommendationWithPreferencesQuery(id, userId, preferences,
+                    NumericConstants.DEFAULT_MAX_BOOKS, totalBooks, Shared.Enums.RecommendationType.Complete);
+
+            List<BookRecommendationDTO> recommendations = await _mediator
+                .SendQueryAsync<GetBookRecommendationWithPreferencesQuery, List<BookRecommendationDTO>>(query);
+
+            return Ok(recommendations);
         }
     }
 }
