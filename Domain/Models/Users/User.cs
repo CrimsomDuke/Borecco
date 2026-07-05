@@ -32,7 +32,7 @@ namespace Domain.Models.Users
 
         public int Score { get; set; } = 0;
 
-        public Guid? ClubId { get; set; } = Guid.Empty;
+        public Guid? ClubId { get; set; }
         public Club? Club { get; set; }
 
         public List<UserAchievement> Achievements { get; set; } = new List<UserAchievement>();
