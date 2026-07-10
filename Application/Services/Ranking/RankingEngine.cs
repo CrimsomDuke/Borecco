@@ -16,11 +16,12 @@ namespace Application.Services.Ranking
         private readonly IUnitOfWork _unitOfWork;
         private readonly IClubService _clubService;
 
-        public RankingEngine(ApplicationDbContext context, IUnitOfWork unitOfWork, IAchievementEngine achievementEngine)
+        public RankingEngine(ApplicationDbContext context, IUnitOfWork unitOfWork, IAchievementEngine achievementEngine, IClubService clubService)
         {
             _context = context;
             _unitOfWork = unitOfWork;
             _achievementEngine = achievementEngine;
+            _clubService = clubService;
         }
 
         public async Task<SeasonRankingList> GetCurrentSeasonRankingList(Guid userId, int topN = 15)
